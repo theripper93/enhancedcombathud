@@ -129,6 +129,26 @@
     }
     
     
+    ul > li.drawer-toggle {
+        cursor: pointer;
+        align-items: center;
+        img {
+            width: 1.5em;
+            height: 1.5em;
+            border: none;
+            margin-right: 0.5rem;
+            display: inline-block;
+            vertical-align: middle;
+        }
+    }
+    ul > li.drawer-toggle .drawer-toggle-level {
+        font-weight: 900;
+        margin-right: 0.5rem;
+    }
+    ul > li.drawer-toggle:not(.active) img {
+        opacity: 0.6;
+    }
+
     ul.ability-toggle {
         max-height: 100%;
         display: flex;
@@ -155,6 +175,14 @@
         transform: translateY(50%);
         transition: all 0.3s ease-in-out;
         font-family: 'Font Awesome 6 Pro';
+    }
+
+    ul.ability-toggle li.ability-toggle-icon {
+        flex: 0 0 auto;
+        padding: 0.5rem 0.75rem;
+        &:after {
+            content: none;
+        }
     }
 
     ul.ability-toggle li.active:after {

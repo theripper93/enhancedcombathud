@@ -243,6 +243,8 @@
         ul > li .ability-name:hover,
         ul > li .ability-name:active,
         ul > li .ability-name:focus,
+        ul > li.drawer-toggle:hover,
+        ul > li.drawer-toggle.active,
         ul > li .ability-name.active {
             color: var(--ech-abilityMenu-hover-color);
             text-shadow: 0px 0px 10px var(--ech-abilityMenu-hover-boxShadow);

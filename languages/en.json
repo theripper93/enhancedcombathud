@@ -168,6 +168,14 @@
         "name": "Theme Customization",
         "hint": "Configure, choose and cusomize Argon themes",
         "label": "Configure Themes"
+      },
+      "showConditionsPanel": {
+        "name": "Conditions Panel",
+        "hint": "Add a Conditions tab to the drawer, listing every status condition with a toggle for the selected actor."
+      },
+      "hideInitiativeButton": {
+        "name": "Hide Initiative Button",
+        "hint": "Hide the Roll Initiative button on the portrait."
       }
     },
     "hud": {
@@ -180,6 +188,9 @@
       "macro": {
         "name": "Macro",
         "page": "Page"
+      },
+      "conditions": {
+        "name": "Conditions"
       }
     },
     "themeOptions": {

@@ -8,7 +8,11 @@
 		{{/each}}
 	<ul class="ability-toggle">
 		{{#each categories as |panel|}}
+		{{#if panel.icon}}
+		<li class="ability ability-title ability-toggle-icon" data-index="{{@index}}" data-tooltip="{{localize panel.title}}" aria-label="{{localize panel.title}}"><i class="{{panel.icon}}"></i></li>
+		{{else}}
 		<li class="ability ability-title" data-index="{{@index}}">{{{localize panel.title}}}</li>
+		{{/if}}
 		{{/each}}
 	</ul>
 </div>

@@ -100,7 +100,7 @@ export class PortraitPanel extends ArgonComponent {
         return [
             {
                 id: "roll-initiative",
-                icon: "fas fa-dice-d20",
+                icon: "fa-solid fa-swords",
                 label: "Roll Initiative",
                 onClick: async (e) => {
                     if(this.token.combatant?.initiative !== undefined) {
@@ -131,6 +131,11 @@ export class PortraitPanel extends ArgonComponent {
         ];
     }
 
+    _applyInitiativeSettings(buttons) {
+        if (!game.settings.get("enhancedcombathud", "hideInitiativeButton")) return buttons;
+        return buttons.filter((button) => button.id !== "roll-initiative");
+    }
+
     refresh() {
         this.render();
     }
@@ -150,12 +155,14 @@ export class PortraitPanel extends ArgonComponent {
             }
             this.element.appendChild(sb);
         }
-        this._buttons = await this._getButtons();
+        this._buttons = this._applyInitiativeSettings(await this._getButtons());
         const buttonsContainer = this.element.querySelector(".player-buttons");
         for (const button of this._buttons) {
             const btn = document.createElement("div");
             btn.classList.add("player-button");
-            btn.innerHTML = `<i class="${button.icon}"></i>`;
+            const icon = document.createElement("i");
+            icon.className = button.icon;
+            btn.appendChild(icon);
             btn.dataset.tooltip = button.label;
             btn.onclick = button.onClick;
             button.element = btn;

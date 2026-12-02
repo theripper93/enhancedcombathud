@@ -1,6 +1,7 @@
 import { ArgonComponent } from "./components/component.js";
 import { DrawerButton } from "./components/drawer/drawerButton.js";
 import { DrawerPanel } from "./components/drawer/drawerPanel.js";
+import { DrawerToggleButton } from "./components/drawer/drawerToggleButton.js";
 import { AccordionPanel } from "./components/main/buttonPanel/accordionPanel.js";
 import { AccordionPanelCategory } from "./components/main/buttonPanel/accordionPanelCategory.js";
 import { ButtonPanel } from "./components/main/buttonPanel/buttonPanel.js";
@@ -228,6 +229,7 @@ export class CoreHud extends HandlebarsApplication {
   _onUpdateActor(actor) {
     if (actor !== this._actor) return;
     this.components.portrait.refresh();
+    this.components.drawer.refresh?.();
     this.accordionPanelCategories.forEach((category) => category.setUses());
     this.updateItemButtons(
       this.itemButtons
@@ -248,6 +250,7 @@ export class CoreHud extends HandlebarsApplication {
   _onChangeActiveEffect(activeEffect) {
     if (activeEffect.parent !== this._actor) return;
     this.components.portrait.refresh();
+    this.components.drawer.refresh?.();
   }
 
   _checkItemCount() {
@@ -713,6 +716,7 @@ export class CoreHud extends HandlebarsApplication {
       },
       DRAWER: {
         DrawerButton,
+        DrawerToggleButton,
         DrawerPanel,
       },
       WeaponSets,

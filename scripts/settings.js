@@ -254,6 +254,26 @@ export function registerSettings() {
         },
     });
 
+    game.settings.register("enhancedcombathud", "showConditionsPanel", {
+        name: game.i18n.localize("enhancedcombathud.settings.showConditionsPanel.name"),
+        hint: game.i18n.localize("enhancedcombathud.settings.showConditionsPanel.hint"),
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: true,
+        onChange: () => ui.ARGON.refresh(),
+    });
+
+    game.settings.register("enhancedcombathud", "hideInitiativeButton", {
+        name: game.i18n.localize("enhancedcombathud.settings.hideInitiativeButton.name"),
+        hint: game.i18n.localize("enhancedcombathud.settings.hideInitiativeButton.hint"),
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: false,
+        onChange: () => ui.ARGON.refresh(),
+    });
+
     game.settings.register("enhancedcombathud", "suppressWarnings", {
         name: game.i18n.localize("enhancedcombathud.settings.suppressWarnings.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.suppressWarnings.hint"),

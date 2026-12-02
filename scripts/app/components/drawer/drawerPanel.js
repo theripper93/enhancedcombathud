@@ -1,7 +1,12 @@
 import {ArgonComponent} from "../component.js";
 import { localize } from "../../CoreHud.js";
+import { DrawerToggleButton } from "./drawerToggleButton.js";
 
 export class DrawerPanel extends ArgonComponent {
+    constructor(...args) {
+        super(...args);
+        this.refresh = foundry.utils.debounce(this.refresh.bind(this), 100);
+    }
 
     get classes() {
         return ["ability-menu"];
@@ -31,7 +36,50 @@ export class DrawerPanel extends ArgonComponent {
         let categories = this.categories;
         const title = this.title;
         if (!categories[0]?.categories) categories = [{title, categories}];
+        if (game.settings.get("enhancedcombathud", "showConditionsPanel")) categories = [...categories, this.conditionsPanel];
         this._categories = categories
+    }
+
+    get conditionsPanel() {
+        const buttons = CONFIG.statusEffects
+            .map((status) => ({ status, label: game.i18n.localize(status.name ?? status.label ?? status.id) }))
+            .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
+            .map(({ status, label }) => new DrawerToggleButton({
+                label,
+                icon: status.img ?? status.icon,
+                isActive: () => this.actor.statuses.has(status.id),
+                getLevel: () => this.getConditionLevel(status),
+                onToggle: (event, delta) => this.changeCondition(status, delta),
+            }));
+        return {
+            title: "enhancedcombathud.hud.conditions.name",
+            icon: "fa-solid fa-bolt",
+            categories: [
+                {
+                    gridCols: "1fr auto",
+                    captions: [{ label: "enhancedcombathud.hud.conditions.name" }, { label: "" }],
+                    buttons,
+                },
+            ],
+        };
+    }
+
+    getConditionLevel(status) {
+        return null;
+    }
+
+    async changeCondition(status, delta) {
+        if (delta > 0) await this.actor.toggleStatusEffect(status.id);
+    }
+
+    refresh() {
+        for (const panel of this._categories ?? []) {
+            for (const category of panel.categories) {
+                for (const button of category.buttons ?? []) {
+                    if (button instanceof DrawerToggleButton) button.render();
+                }
+            }
+        }
     }
 
     async activateListeners(html) {
@@ -45,6 +93,7 @@ export class DrawerPanel extends ArgonComponent {
 
     _expandPanel(index) {
         if(isNaN(index)) return;
+        if (index !== null && !this.element.querySelector(`.collapsible-panel[data-index="${index}"]`)) index = null;
         const el = this.element.querySelector(`.ability-toggle .ability.ability-title[data-index="${index}"]`);
         const element = ui.ARGON.element[0];
         const ratio = parseFloat(element?.style.transform.split(" ")[0].replace(/[^0-9.]+/g, "") ?? 1);
