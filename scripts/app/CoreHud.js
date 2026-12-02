@@ -207,6 +207,7 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   _onUpdateItem(item) {
+    if (!this._actor) return;
     if (item.parent !== this._actor) return;
     this.accordionPanelCategories.forEach((category) => category.setUses());
     this.updateItemButtons(item);
@@ -240,14 +241,17 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   _onCreateItem(item) {
+    if (!this._actor) return;
     if (item.parent === this._actor) this._checkItemCount();
   }
 
   _onDeleteItem(item) {
+    if (!this._actor) return;
     if (item.parent === this._actor) this._checkItemCount();
   }
 
   _onChangeActiveEffect(activeEffect) {
+    if (!this._actor) return;
     if (activeEffect.parent !== this._actor) return;
     this.components.portrait.refresh();
     this.components.drawer.refresh?.();
