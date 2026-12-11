@@ -41,7 +41,7 @@ export class DrawerPanel extends ArgonComponent {
     }
 
     get conditionsPanel() {
-        const buttons = CONFIG.statusEffects
+        const buttons = Object.values(CONFIG.statusEffects)
             .map((status) => ({ status, label: game.i18n.localize(status.name ?? status.label ?? status.id) }))
             .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
             .map(({ status, label }) => new DrawerToggleButton({

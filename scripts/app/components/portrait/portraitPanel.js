@@ -181,7 +181,7 @@ export class PortraitPanel extends ArgonComponent {
                 event.stopPropagation();
                 const uuid = effect.effect.uuid;
                 const effectToDelete = await fromUuid(uuid);
-                const statusEffect = CONFIG.statusEffects.find((s) => s.img === effectToDelete.img);
+                const statusEffect = Object.values(CONFIG.statusEffects).find((s) => s.img === effectToDelete.img);
 
                 const response = await foundry.applications.api.DialogV2.confirm({
                     window: {
