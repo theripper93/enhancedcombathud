@@ -28,6 +28,8 @@ export class AccordionPanel extends ArgonComponent {
         if (toggle) ui.ARGON.collapseAllPanels();
         if (noTransition) this.element.style.transition = "none";
         this.element.classList.toggle("show", toggle);
+        this.parent?.element?.classList.toggle("ech-panel-open", toggle);
+        if (toggle) ui.ARGON.centerTray(this.element, this.parent?.element);
         if (noTransition) setTimeout(() => (this.element.style.transition = null), 1);
         this.saveState();
     }
@@ -59,6 +61,7 @@ export class AccordionPanel extends ArgonComponent {
     }
 
     async toggleDefaults() {
+        if (ui.ARGON.isFantasy) return this._subPanels.forEach((panel) => panel.toggle(true));
         let totalActionBarWidth = ui.ARGON.actionBarWidth;
         const widths = this._subPanels.map((panel) => panel.totalWidth);
         for (const [index, panel] of this._subPanels.entries()) {

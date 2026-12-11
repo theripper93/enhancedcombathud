@@ -58,6 +58,13 @@ export class MacroButton extends ArgonComponent{
     this.element.onmousedown = this._onMouseDown.bind(this);
     this.element.onmouseenter = this._onMouseEnter.bind(this);
     this.element.onmouseleave = this._onMouseLeave.bind(this);
+    this.element.draggable = ui.ARGON.isFantasy && !!this._macro?.uuid;
+    this.element.ondragstart = this._onDragStart.bind(this);
+  }
+
+  _onDragStart(event) {
+    game.tooltip.deactivate();
+    event.dataTransfer.setData("text/plain", JSON.stringify({ type: "ArgonPin", documentName: "Macro", uuid: this._macro.uuid }));
   }
 
   async _onMouseDown(event) {

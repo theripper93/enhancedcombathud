@@ -1,0 +1,406 @@
+.extended-combat-hud.ech-style-fantasy {
+    .ech-hero {
+        gap: 8px;
+        min-width: 300px;
+    }
+
+    .portrait-hud {
+        --medallion: 76px;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        gap: 4px;
+        flex: 1 1 auto;
+        min-width: 198px;
+        max-width: 290px;
+        min-height: calc(var(--ech-slot) * 2 + var(--ech-gap));
+        padding-left: calc(var(--medallion) + 12px);
+        pointer-events: all;
+
+        .portrait-hud-image {
+            position: absolute;
+            left: 6px;
+            top: 50%;
+            width: var(--medallion);
+            height: var(--medallion);
+            translate: 0 -50%;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: top center;
+            background-repeat: no-repeat;
+            border: 3px solid color-mix(in oklab, var(--fx-trim) 75%, var(--fx-frame));
+            box-shadow: 0 0 0 1px black, 0 1px 0 2px var(--fx-frame-hi), inset 0 0 0 1px black, inset 0 2px 8px rgb(0 0 0 / 0.8);
+            cursor: pointer;
+            transition: border-color 0.15s;
+
+            &:hover {
+                border-color: var(--fx-accent-hi);
+            }
+        }
+
+        .death-saves {
+            position: absolute;
+            left: 6px;
+            top: 50%;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 1.4fr 1fr;
+            align-items: center;
+            width: var(--medallion);
+            height: var(--medallion);
+            translate: 0 -50%;
+            border-radius: 50%;
+            background: color-mix(in oklab, var(--fx-reaction) 55%, transparent);
+            color: white;
+            text-shadow: 0 0 4px black;
+
+            &.no-buttons {
+                display: flex;
+                justify-content: center;
+            }
+
+            div {
+                display: flex;
+                justify-content: center;
+            }
+
+            .death-save-result-container {
+                flex-direction: column;
+                align-items: center;
+                font-size: 13px;
+            }
+
+            .death-save-btn {
+                font-size: 28px;
+                cursor: pointer;
+
+                &:hover {
+                    color: var(--fx-accent-hi);
+                }
+            }
+        }
+
+        .player-details {
+            display: flex;
+            flex-direction: column;
+            flex: 1 0 100%;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .player-name {
+            font: 700 18px/1 $fx-font;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px black;
+        }
+
+        .player-detail {
+            display: none;
+        }
+
+        .effects-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+
+            &:empty {
+                display: none;
+            }
+
+            .effect-icon {
+                width: 18px;
+                height: 18px;
+                border: 1px solid var(--fx-trim-dim);
+                background: var(--fx-well);
+                cursor: pointer;
+
+                img {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    border: none;
+                }
+            }
+        }
+
+        .portrait-stat-block:not(.player-details) {
+            display: flex;
+            align-items: center;
+            gap: 0.4ch;
+            height: 18px;
+            padding: 0 6px;
+            background: var(--fx-well);
+            border: 1px solid var(--fx-trim-faint);
+            border-radius: 4px;
+            box-shadow: inset 0 0 4px black;
+            font: 700 14px/1 $fx-font;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            text-shadow: 0 0 3px black;
+        }
+
+        .player-buttons {
+            position: absolute;
+            right: 2px;
+            bottom: calc(100% + var(--fx-pad) - 1px);
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 0 8px;
+            @include tab;
+        }
+
+        .player-button {
+            display: grid;
+            place-items: center;
+            width: 18px;
+            height: 16px;
+            margin-bottom: 1px;
+            color: var(--fx-trim);
+            font-size: 11px;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--fx-accent-hi);
+            }
+        }
+
+        .portrait-actor-configuration {
+            position: absolute;
+            left: calc(var(--medallion) - 10px);
+            top: 2px;
+            z-index: 2;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+
+        &:hover .portrait-actor-configuration {
+            opacity: 0.8;
+        }
+    }
+
+    &.minimize-hud .player-button .fa-caret-down {
+        transform: rotate(180deg);
+    }
+
+    .ech-resource-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .ech-resource-bar {
+        --bar-color: var(--fx-bar-ok);
+        --temp-color: color-mix(in oklab, var(--bar-color) 45%, white);
+        position: relative;
+        height: 16px;
+        background: var(--fx-well);
+        border: 1px solid var(--fx-trim-dim);
+        border-radius: 8px;
+        box-shadow: 0 0 0 1px black, inset 0 1px 4px black;
+
+        &:before {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 6px;
+            background:
+                linear-gradient(rgb(255 255 255 / 0.35), transparent 50%, rgb(0 0 0 / 0.35)),
+                linear-gradient(var(--temp-color), var(--temp-color)) var(--ech-bar-temp-start, 0) 0 / var(--ech-bar-temp, 0) 100% no-repeat,
+                linear-gradient(var(--bar-color), var(--bar-color)) 0 0 / var(--ech-bar-fill) 100% no-repeat;
+            clip-path: inset(0 calc(100% - var(--ech-bar-end, var(--ech-bar-fill))) 0 0 round 6px);
+        }
+
+        &.ech-bar-low {
+            --bar-color: var(--fx-bar1);
+        }
+
+        &.ech-bar2 {
+            --bar-color: var(--fx-bar2);
+        }
+
+        span,
+        input {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 1px;
+            color: white;
+            font: 700 13px/1 $fx-font;
+            letter-spacing: 0.06em;
+            text-shadow: 0 1px 1px black, 0 0 3px black, 0 0 2px black;
+        }
+
+        span {
+            cursor: text;
+        }
+
+        input {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: none;
+            background: rgb(0 0 0 / 0.6);
+            text-align: center;
+            outline: 1px solid var(--fx-accent);
+        }
+    }
+
+    .weapon-sets {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .weapon-set {
+            position: relative;
+            display: flex;
+            gap: 1px;
+            padding: 1px;
+            background: var(--fx-well);
+            border: 1px solid var(--fx-trim-faint);
+            border-radius: 4px;
+            cursor: pointer;
+            pointer-events: all;
+
+            &:hover {
+                border-color: var(--fx-trim);
+            }
+
+            &.active {
+                border-color: var(--fx-accent-hi);
+            }
+
+            &:not(.active) .set {
+                filter: saturate(0.4) brightness(0.65);
+            }
+        }
+
+        .set {
+            width: 20px;
+            height: 20px;
+            background: var(--fx-frame-lo) center / cover no-repeat;
+            border-radius: 2px;
+        }
+    }
+
+    &:not(.ech-editing) .weapon-sets .weapon-set:not(:has(.set:not([style*="url()"]))) {
+        display: none;
+    }
+
+    .ech-movement {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 12px;
+        pointer-events: all;
+
+        .movement-spaces {
+            display: flex;
+            flex: 1;
+            gap: 7px;
+            height: 5px;
+            padding: 0 3px;
+        }
+
+        .movement-space {
+            --seg: transparent;
+            flex: 1;
+            height: 100%;
+            background: linear-gradient(black, var(--fx-well) 60%);
+            border-radius: 3px;
+            box-shadow: 0 0 0 1px black, 0 0 0 2px var(--fx-trim-dim), 0 0 0 3px black;
+
+            &.base-movement {
+                --seg: var(--ech-movement-baseMovement-background);
+            }
+
+            &.dash-movement {
+                --seg: var(--ech-movement-dashMovement-background);
+            }
+
+            &.danger-movement {
+                --seg: var(--ech-movement-dangerMovement-background);
+            }
+
+            &.base-movement,
+            &.dash-movement,
+            &.danger-movement {
+                background: linear-gradient(color-mix(in oklab, var(--seg) 55%, white), var(--seg) 45%, color-mix(in oklab, var(--seg) 65%, black));
+                box-shadow:
+                    0 0 0 1px black,
+                    0 0 0 2px color-mix(in oklab, var(--fx-trim) 75%, var(--fx-trim-dim)),
+                    0 0 0 3px black,
+                    inset 0 1px 0 rgb(255 255 255 / 0.45);
+            }
+        }
+
+        .movement-text {
+            font-size: 0;
+
+            br,
+            .movement-max {
+                display: none;
+            }
+
+            div {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+            }
+
+            .movement-current {
+                font: 700 12px/1 $fx-font;
+            }
+
+            img {
+                height: 11px;
+                border: none;
+            }
+
+            i {
+                font-size: 9px;
+            }
+        }
+    }
+
+    .ech-button-hud {
+        display: flex !important;
+        flex-direction: column;
+        gap: 4px;
+        pointer-events: all;
+
+        .button-hud-button {
+            display: grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            background: var(--fx-well);
+            border: 1px solid var(--fx-trim-faint);
+            border-radius: 4px;
+            color: var(--fx-text-dim);
+            cursor: pointer;
+
+            span {
+                display: none;
+            }
+
+            i {
+                font-size: 12px;
+            }
+
+            &:hover {
+                border-color: var(--fx-trim);
+                color: var(--fx-accent-hi);
+            }
+        }
+    }
+}

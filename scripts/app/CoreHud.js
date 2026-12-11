@@ -22,6 +22,9 @@ import { showTargetPickerGuide } from "./targetPicker.js";
 import { PassTurnPanel } from "./prefab/passTurnPanel.js";
 import { Effect } from "./components/portrait/effect.js";
 import { HandlebarsApplication, mergeClone } from "../lib/utils.js";
+import { CustomSlots } from "./components/main/customSlots.js";
+import { centerTray, composeFantasyBar, fitFantasyBar } from "./fantasyBar.js";
+import { animateBar } from "./barMotion.js";
 
 export const MODULE_ID = "enhancedcombathud";
 export const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/`;
@@ -72,16 +75,26 @@ export class CoreHud extends HandlebarsApplication {
     //Hooks.on("combatStart", this._onCombatStart.bind(this)); #Hook is only firing for the user starting the combat for some reason
     Hooks.on("updateCombat", this._onUpdateCombat.bind(this));
     Hooks.on("deleteCombat", this._onDeleteCombat.bind(this));
+    const refreshCombat = () => this.components.combat?.forEach((component) => component.updateVisibility());
+    ["createCombat", "deleteCombat", "createCombatant", "updateCombatant", "deleteCombatant"].forEach((hook) => Hooks.on(hook, refreshCombat));
     Hooks.on("updateActor", this._onUpdateActor.bind(this));
     Hooks.on("updateToken", this._onUpdateToken.bind(this));
     Hooks.on("controlToken", this._onControlToken.bind(this));
+    Hooks.on("deleteToken", this._onDeleteToken.bind(this));
+    Hooks.on("canvasReady", this._onCanvasReady.bind(this));
     Hooks.on("createItem", this._onCreateItem.bind(this));
     Hooks.on("deleteItem", this._onDeleteItem.bind(this));
     Hooks.on("createActiveEffect", this._onChangeActiveEffect.bind(this));
     Hooks.on("deleteActiveEffect", this._onChangeActiveEffect.bind(this));
     Hooks.on("updateActiveEffect", this._onChangeActiveEffect.bind(this));
+    const refit = () => this.isFantasy && this.rendered && fitFantasyBar(this.element);
+    const refitSettled = foundry.utils.debounce(refit, 150);
+    this._fitObserver = new ResizeObserver((entries) => (entries.some((entry) => entry.target.classList.contains("ech-bar")) ? refit() : refitSettled()));
+    Hooks.on("changeSidebarTab", refitSettled);
 
     this.setColorSettings();
+    document.addEventListener("pointerdown", this._onPointerDownOutside.bind(this), true);
+    document.addEventListener("click", this._onPanelItemUse.bind(this), true);
 
     document.addEventListener(
       "wheel",
@@ -107,10 +120,7 @@ export class CoreHud extends HandlebarsApplication {
 
   static get DEFAULT_OPTIONS() {
     return mergeClone(super.DEFAULT_OPTIONS, {
-      classes: ["extended-combat-hud", `fade-out-inactive-${game.settings.get(
-        "enhancedcombathud",
-        "fadeOutInactive"
-      )}`],
+      classes: ["extended-combat-hud"],
       window: {
         frame: false,
         positioned: false,
@@ -121,6 +131,31 @@ export class CoreHud extends HandlebarsApplication {
 
   _canDragDrop(selector) {
     return true;
+  }
+
+  get isFantasy() {
+    return (this._isFantasy ??= game.settings.get("enhancedcombathud", "hudStyle") === "fantasy");
+  }
+
+  async _insertElement(element, options) {
+    element.classList.toggle("ech-style-fantasy", this.isFantasy);
+    element.classList.toggle("faded-ui", game.settings.get("enhancedcombathud", "fadeOutInactive"));
+    const hotbar = document.getElementById("hotbar");
+    if (!this.isFantasy || !hotbar || document.getElementById(element.id)) return super._insertElement(element, options);
+    element.style.cssText = "";
+    element.dataset.tooltipDirection = "UP";
+    hotbar.before(element);
+  }
+
+  _onClose(options) {
+    super._onClose(options);
+    this._customEdit = false;
+    this._fitObserver.disconnect();
+    this._toggleHotbarReplaced(false);
+  }
+
+  _toggleHotbarReplaced(toggle) {
+    document.getElementById("hotbar")?.classList.toggle("ech-hotbar-replaced", toggle && this.isFantasy && !!this.element?.querySelector(".ech-bar"));
   }
 
   get buttonPanelContainer() {
@@ -166,6 +201,7 @@ export class CoreHud extends HandlebarsApplication {
 
   async _updateActionContainers() {
     this.components.main.forEach((component) => component.updateVisibility());
+    this.components.custom?.refreshPanels();
   }
 
   _onCombatStart(combat) {
@@ -173,7 +209,7 @@ export class CoreHud extends HandlebarsApplication {
       "enhancedcombathud",
       "openCombatStart"
     );
-    if (openCombatStart) this.bind(canvas.tokens.controlled[0] ?? _token);
+    if (openCombatStart) this.bind(canvas.tokens.controlled[0] ?? _token ?? game.user.character);
     this.components.movement?._onNewRound(combat);
     this.components.main.forEach((component) => component._onNewRound(combat));
     this.updateSidePortraitHuds();
@@ -211,6 +247,7 @@ export class CoreHud extends HandlebarsApplication {
     if (item.parent !== this._actor) return;
     this.accordionPanelCategories.forEach((category) => category.setUses());
     this.updateItemButtons(item);
+    this.components.custom?.updateItem(item);
   }
 
   updateItemButtons(items) {
@@ -227,8 +264,9 @@ export class CoreHud extends HandlebarsApplication {
     this._batchItemsUpdates.clear();
   }
 
-  _onUpdateActor(actor) {
+  _onUpdateActor(actor, changes) {
     if (actor !== this._actor) return;
+    if (Object.keys(changes?.flags?.enhancedcombathud ?? {}).some((key) => /customSlots|hiddenButtons|buttonOrder/.test(key)) && this.components.custom) animateBar(() => this.components.custom.render());
     this.components.portrait.refresh();
     this.components.drawer.refresh?.();
     this.accordionPanelCategories.forEach((category) => category.setUses());
@@ -269,10 +307,35 @@ export class CoreHud extends HandlebarsApplication {
     if (tokenDocument !== this._token?.document) return;
     if (updates.actorId) this.bind(tokenDocument);
     else this.components.movement?.onTokenUpdate(updates, context);
+    if ("bar1" in updates || "bar2" in updates) this.components.portrait?.refresh();
+  }
+
+  _saveState() {
+    const state = { enabled: !!this._actor, uuid: this._token?.document?.uuid ?? this._actor?.uuid ?? null };
+    if (!foundry.utils.equals(state, game.settings.get("enhancedcombathud", "hudState"))) game.settings.set("enhancedcombathud", "hudState", state);
+  }
+
+  async restoreState() {
+    const { enabled, uuid } = game.settings.get("enhancedcombathud", "hudState");
+    if (!enabled) return;
+    if (!canvas.ready) await new Promise((resolve) => Hooks.once("canvasReady", resolve));
+    const doc = uuid ? fromUuidSync(uuid, { strict: false }) : null;
+    const target = doc?.object ?? (doc instanceof Actor ? doc : null) ?? game.user.character;
+    if (target) this.bind(target);
+  }
+
+  _onDeleteToken(tokenDocument) {
+    if (tokenDocument === this._token?.document) this.bind(game.user.isGM ? null : game.user.character ?? null);
+  }
+
+  _onCanvasReady() {
+    if (!this._token || this._token.document?.parent === canvas.scene) return;
+    const actor = game.user.isGM ? null : this._actor?.isToken ? game.user.character : this._actor;
+    this.bind(actor ?? null);
   }
 
   _onControlToken(token, controlled) {
-    if (!controlled && !canvas.tokens.controlled.length) {
+    if (!controlled && !canvas.tokens.controlled.length && game.user.isGM) {
       setTimeout(() => {
         if (!canvas.tokens.controlled.length) this.bind(null);
       }, 100);
@@ -284,12 +347,7 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   async _prepareContext(options) {
-    return {
-      fadeOutInactive: game.settings.get(
-        "enhancedcombathud",
-        "fadeOutInactive"
-      ),
-    };
+    return {};
   }
 
   getState() {
@@ -338,23 +396,36 @@ export class CoreHud extends HandlebarsApplication {
       main: mainSystemComponents.MAIN.map((component) => new component()),
     };
 
-    html.appendChild(this.components.weaponSets.element);
-    html.appendChild(this.components.portrait.element);
-    html.appendChild(this.components.drawer.element);
-    if (this.components.movement)
-      html.appendChild(this.components.movement.element);
-    if (this.components.buttonHud)
-      html.appendChild(this.components.buttonHud.element);
+    let custom = null;
+    if (this.isFantasy) {
+      html.classList.add("ech-fitting");
+      custom = new CustomSlots();
+      for (const component of this.components.main) {
+        component._preparedButtons = await component._getButtons();
+        if (renderId !== this._renderId) return html;
+      }
+      const bar = composeFantasyBar(this, html, custom);
+      this._fitObserver.disconnect();
+      [bar, ...["ui-right", "sidebar-content", "players", "players-active"].map((id) => document.getElementById(id))].forEach((element) => element && this._fitObserver.observe(element));
+    } else {
+      html.appendChild(this.components.weaponSets.element);
+      html.appendChild(this.components.portrait.element);
+      html.appendChild(this.components.drawer.element);
+      if (this.components.movement)
+        html.appendChild(this.components.movement.element);
+      if (this.components.buttonHud)
+        html.appendChild(this.components.buttonHud.element);
 
-    const actionHudElement = document.createElement("div");
-    actionHudElement.classList.add("action-hud");
-    this._buttonPanelContainer = actionHudElement;
-    html.appendChild(actionHudElement);
+      const actionHudElement = document.createElement("div");
+      actionHudElement.classList.add("action-hud");
+      this._buttonPanelContainer = actionHudElement;
+      html.appendChild(actionHudElement);
 
-    for (const component of this.components.main) {
-      component._preparedButtons = await component._getButtons();
-      if (renderId !== this._renderId) return html;
-      if (component._preparedButtons.length) actionHudElement.appendChild(component.element);
+      for (const component of this.components.main) {
+        component._preparedButtons = await component._getButtons();
+        if (renderId !== this._renderId) return html;
+        if (component._preparedButtons.length) actionHudElement.appendChild(component.element);
+      }
     }
 
     const promises = [];
@@ -367,8 +438,16 @@ export class CoreHud extends HandlebarsApplication {
 
     await Promise.all(promises);
     if (renderId !== this._renderId) return html;
+    if (custom) {
+      this.components.custom = custom;
+      await custom.render();
+      if (renderId !== this._renderId) return html;
+    }
+    if (this.isFantasy) this.components.buttonHud?.element.querySelectorAll(".button-hud-button:not([data-tooltip])").forEach((button) => (button.dataset.tooltip = button.textContent.trim()));
     this._updateActionContainers();
+    html.classList.remove("ech-fitting");
     this.updateSidePortraitHuds();
+    this._toggleHotbarReplaced(true);
     this.components.combat = this.components.main.filter(
       (component) => component instanceof PassTurnPanel
     );
@@ -378,6 +457,7 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   _onRender(context, options) {
+    if (this.isFantasy) this.element.classList.add("ech-fitting");
     this.toggleMinimize(document.body.classList.contains("minimize-ech-hud"));
     this._renderInner(context);
   }
@@ -407,6 +487,7 @@ export class CoreHud extends HandlebarsApplication {
       this._resetButtonRegistry();
       this.toggleUiElements(false);
       this.updateSceneControlButton();
+      this._saveState();
       return this.close();
     }
     let actor, token;
@@ -420,6 +501,7 @@ export class CoreHud extends HandlebarsApplication {
       throw new Error("Invalid argument");
     }
     if (this.rendered && actor && actor === this._actor && token === this._token) return;
+    if (actor !== this._actor) this._customEdit = false;
     this._actor = actor;
     this._token = token;
     if (!this._actor || !this._actor.isOwner) {
@@ -453,6 +535,7 @@ export class CoreHud extends HandlebarsApplication {
     this._batchItemsUpdates.clear();
     this.toggleUiElements(true);
     this.updateSceneControlButton();
+    this._saveState();
     this.render(true);
   }
 
@@ -475,11 +558,12 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   toggleUiElements(toggle) {
+    this._toggleHotbarReplaced(toggle);
     const hideMacroPlayers = game.settings.get(
       "enhancedcombathud",
       "hideMacroPlayers"
     );
-    if (!hideMacroPlayers) toggle = false;
+    if (!hideMacroPlayers || this.isFantasy) toggle = false;
     const hotbar = document.querySelector("#hotbar");
     const fps = document.querySelector("#fps");
     const players = document.querySelector("#players");
@@ -490,6 +574,27 @@ export class CoreHud extends HandlebarsApplication {
       });
   }
 
+  centerTray(panel, button) {
+    if (this.isFantasy) centerTray(panel, button);
+  }
+
+  closePanels() {
+    for (const button of this.components.main?.flatMap((panel) => panel._buttons ?? []) ?? []) {
+      if (button.panel?.visible) button.panel.toggle(false);
+    }
+  }
+
+  _onPointerDownOutside(event) {
+    if (!this.element?.querySelector(".features-container.show")) return;
+    if (event.target.closest?.(".features-container, .ech-panel-open, #tooltip")) return;
+    this.closePanels();
+  }
+
+  _onPanelItemUse(event) {
+    if (event.button !== 0 || this._customEdit || !event.target.closest?.(".features-container.show .feature-element")) return;
+    setTimeout(() => this.closePanels());
+  }
+
   collapseAllPanels() {
     if (!this.element) return;
     this.element
@@ -497,12 +602,16 @@ export class CoreHud extends HandlebarsApplication {
       .forEach((element) => {
         element.classList.remove("show");
       });
+    this.element
+      .querySelectorAll(".ech-panel-open")
+      .forEach((element) => element.classList.remove("ech-panel-open"));
   }
 
   updateSidePortraitHuds() {
     this.components.movement?.setVisibility();
     this.components.buttonHud?.setVisibility();
     if (!this.components?.portrait?.element) return;
+    if (this.isFantasy) return this.setPosition();
     if (
       !this.components.movement?.visible &&
       !this.components.buttonHud?.visible
@@ -521,12 +630,14 @@ export class CoreHud extends HandlebarsApplication {
 
     body.classList.toggle("minimize-ech-hud", newState);
     html.classList.toggle("minimize-hud", newState);
+    if (this.isFantasy) this._toggleHotbarReplaced(!!this._actor);
 
     this.setPosition(false);
   }
 
   setPosition(preventTransition = true) {
     const html = this.element;
+    if (this.isFantasy) return fitFantasyBar(html);
 
     if (preventTransition) html.style.transition = "none";
 
@@ -589,12 +700,6 @@ export class CoreHud extends HandlebarsApplication {
 
     const offset = getOffset(element);
 
-    // Close Previous Highjacked Windows
-    const previousWindows = document.querySelectorAll(
-      ".ech-highjack-window .close"
-    );
-    previousWindows.forEach((closeButton) => closeButton.click());
-
     // Position Windows next to Saves/Skills/Tools Menu
     const hookId = Hooks.once("renderDialog", (dialog, html) => {
       html = html[0];
@@ -604,8 +709,6 @@ export class CoreHud extends HandlebarsApplication {
 
       html.style.top = offset.top > 0 ? offset.top + "px" : "0";
       html.style.left = offset.left + "px";
-      if (game.settings.get("enhancedcombathud", "dialogTheme"))
-        html.classList.add("ech-highjack-window");
 
       // Update dialog with new position data for dragging.
       dialog.position.left = offset.left;
@@ -734,15 +837,6 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   async setColorSettings(preview) {
-    document.documentElement.style.setProperty(
-      "--ech-fadeout-deleay",
-      game.settings.get("enhancedcombathud", "fadeoutDelay") + "s"
-    );
-    document.documentElement.style.setProperty(
-      "--ech-fadeout-opacity",
-      game.settings.get("enhancedcombathud", "fadeoutOpacity")
-    );
-
     function setThemeColors(colors) {
       Object.entries(foundry.utils.flattenObject(colors)).forEach(([key, value]) => {
         document.documentElement.style.setProperty(
@@ -762,6 +856,7 @@ export class CoreHud extends HandlebarsApplication {
     }
 
     const noBlur = game.settings.get("enhancedcombathud", "noBlur");
+    document.body.classList.toggle("ech-no-blur", noBlur);
 
     if (noBlur)
       document.documentElement.style.setProperty("--ech-blur-amount", "");

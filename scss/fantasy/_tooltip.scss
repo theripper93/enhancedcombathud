@@ -1,0 +1,67 @@
+body.ech-style-fantasy {
+    .ech-tooltip-container {
+        box-shadow: none;
+        filter: drop-shadow(0 0 1px black) drop-shadow(0 6px 12px rgb(0 0 0 / 0.6));
+    }
+
+    .ech-tooltip {
+        max-height: calc(100vh - 140px);
+        padding: 4px;
+        @include frame;
+        &,
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--fx-trim-dim) transparent;
+        }
+
+        .ech-tooltip-header {
+            border-radius: 5px 5px 0 0;
+            backdrop-filter: none;
+            background: linear-gradient(color-mix(in oklab, #{solid(tooltip-header-background)} 16%, var(--fx-frame-hi)), var(--fx-frame));
+            border-bottom: 1px solid var(--fx-trim-faint);
+
+            h2 {
+                color: var(--fx-text);
+                font-family: $fx-font;
+                font-size: 28px;
+                letter-spacing: 0.03em;
+                text-shadow: 0 1px 3px black;
+            }
+        }
+
+        .ech-tooltip-subtitle {
+            border: 1px solid var(--fx-trim-dim);
+            box-shadow: 0 0 0 1px black;
+            font-size: 15px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .ech-tooltip-body {
+            border-radius: 0 0 5px 5px;
+            backdrop-filter: none;
+            background: color-mix(in oklab, #{solid(tooltip-body-background)} 18%, var(--fx-frame));
+            color: color-mix(in oklab, #{solid(tooltip-body-color)} 85%, var(--fx-text));
+        }
+
+        .ech-tooltip-body .ech-tooltip-details > div > span:last-child {
+            color: var(--fx-text);
+        }
+
+        .ech-tooltip-body .ech-tooltip-properties h3 {
+            margin: 0 0 0.5rem;
+            color: var(--fx-text-dim);
+            font-family: $fx-font;
+            font-size: 16px;
+            letter-spacing: 0.06em;
+            opacity: 1;
+        }
+
+        .ech-tooltip-body .ech-tooltip-properties .ech-tooltip-badge {
+            border-radius: 3px;
+            background: transparent;
+            border: 1px solid var(--fx-trim-dim);
+            color: var(--fx-text);
+        }
+    }
+}

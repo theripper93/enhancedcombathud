@@ -60,10 +60,6 @@
         "name": "Scale",
         "hint": "HUD Scale - if autoscale is enabled this setting will be used as a multiplier on top of the calculated scale"
       },
-      "dialogTheme": {
-        "name": "Dialog Theme",
-        "hint": "Apply the Argon Theme to Dialogs opened from the HUD"
-      },
       "autoScale": {
         "name": "Auto Scale",
         "hint": "Automatically scale the HUD based on the screen size. Ignores the scale setting"
@@ -79,10 +75,6 @@
       "botPos": {
         "name": "Bottom Position",
         "hint": "Distance from the bottom border in pixels"
-      },
-      "playerDetailsBottom": {
-        "name": "Player Details on Bottom",
-        "hint": "Positions players name and class information at bottom for portrait"
       },
       "preparedSpells": {
         "name": "Prepared Spells Only",
@@ -110,23 +102,15 @@
       },
       "fadeOutInactive": {
         "name": "Fade Out",
-        "hint": "Fade out the HUD after not mouse overing it for 5 seconds"
-      },
-      "fadeoutDelay": {
-        "name": "Fadeout Delay",
-        "hint": "Delay before fading out the HUD in seconds"
-      },
-      "fadeoutOpacity": {
-        "name": "Fadeout Opacity",
-        "hint": "Opacity of the HUD when faded out"
+        "hint": "Fade the HUD when not hovered, like the rest of the interface. Uses the core fade settings."
       },
       "hideMacroPlayers": {
         "name": "Hide Macro Bar and Player list",
         "hint": "Hide Macro Bar and Player list while the HUD is opened"
       },
       "openCombatStart": {
-        "name": "Open on Combat Start",
-        "hint": "Open the HUD when a combat is started"
+        "name": "Combat Mode",
+        "hint": "Open the HUD when combat starts and close it when combat ends."
       },
       "tooltipScale": {
         "name": "Tooltip Scale",
@@ -158,24 +142,38 @@
       },
       "rangepicker": {
         "name": "Target Picker",
-        "hint": "When using an item or action that requires a target, this will show a target count that follows the mouse cursor until the correct amount of target is selected, use the +/- keys to manually adjust the required targets if needed."
+        "hint": "Items that need targets show a target counter at the cursor until enough are picked; +/- changes the count. Clear Targets untargets everything before picking starts.",
+        "choices": {
+          "off": "Off",
+          "on": "On",
+          "clear": "On (Clear Targets)"
+        }
       },
-      "rangepickerclear": {
-        "name": "Target Picker - Clear Targets",
-        "hint": "When using an item or action that requires a target, clear all targets before entering Target Picker mode."
+      "worldMenu": {
+        "name": "World Settings",
+        "hint": "Shared by everyone in this world.",
+        "label": "Configure"
+      },
+      "clientMenu": {
+        "name": "Client Settings",
+        "hint": "Saved only for you on this device.",
+        "label": "Configure"
       },
       "thememenu": {
         "name": "Theme Customization",
         "hint": "Configure, choose and cusomize Argon themes",
         "label": "Configure Themes"
       },
+      "hudStyle": {
+        "name": "HUD Style",
+        "choices": {
+          "classic": "Classic",
+          "fantasy": "Compact"
+        }
+      },
       "showConditionsPanel": {
         "name": "Conditions Panel",
         "hint": "Add a Conditions tab to the drawer, listing every status condition with a toggle for the selected actor."
-      },
-      "hideInitiativeButton": {
-        "name": "Hide Initiative Button",
-        "hint": "Hide the Roll Initiative button on the portrait."
       }
     },
     "hud": {
@@ -246,6 +244,12 @@
       "movementDashMovement": "Background/Box Shadow of box indicating dash movement spaces",
       "movementDangerMovement": "Background/Box Shadow of box indicating exceeded movement spaces"
     },
+    "customSlots": {
+      "add": "Drop Item or Macro",
+      "edit": "Edit Bar",
+      "hotbar": "Macro Hotbar",
+      "invalidDrop": "Only this character's items and macros can be placed here."
+    },
     "hotkey": {
       "toggle": {
         "name": "Toggle Argon Combat HUD"
@@ -269,6 +273,16 @@
     "deleteEffectTitle": "Delete Effect",
     "deleteEffectContent": "Are you sure you want to delete the effect ",
     "confirmRerollInitiativeTitle": "Reroll Initiative",
-    "confirmRerollInitiativeContent": "Are you sure you want to reroll the initiative?"
+    "confirmRerollInitiativeContent": "Are you sure you want to reroll the initiative?",
+    "onboarding": {
+      "title": "Argon Combat HUD",
+      "content": "Choose the HUD style for this world. You can change it later in World Settings.",
+      "classic": "Classic",
+      "compact": "Compact (Gilded Theme)",
+      "keepClassic": "Keep Classic",
+      "useCompact": "Use Compact"
+    },
+    "confirmNoCombatInitiativeTitle": "Roll Initiative",
+    "confirmNoCombatInitiativeContent": "There is no active combat. Roll initiative anyway?"
   }
 }

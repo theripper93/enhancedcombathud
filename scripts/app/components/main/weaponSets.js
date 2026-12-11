@@ -67,7 +67,7 @@ export class WeaponSets extends ArgonComponent {
             event.preventDefault();
             event.stopPropagation();
             const data = JSON.parse(event.dataTransfer.getData("text/plain"));
-            if (data?.type !== "Item") return;
+            if (data?.type !== "Item" && !(data?.type === "ArgonPin" && data.documentName === "Item")) return;
             const set = event.currentTarget.dataset.set;
             const slot = event.currentTarget.dataset.slot;
             const sets = this.actor.getFlag("enhancedcombathud", "weaponSets") || {};

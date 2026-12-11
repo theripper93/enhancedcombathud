@@ -1,11 +1,11 @@
 @import 'globals';
 @import 'combatHud';
-@import 'dialogTheme';
 @import 'misc';
+@import 'onboarding';
 @import 'themeOptions';
 @import 'tooltip';
 
-.extended-combat-hud{
+.extended-combat-hud:where(:not(.ech-style-fantasy)){
     @import 'actionHud';
     @import 'drawer';
     @import 'movement';
@@ -15,3 +15,4 @@
 
 
 @import 'theme';
+@import 'fantasy/index';

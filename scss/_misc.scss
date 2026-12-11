@@ -13,7 +13,7 @@
     pointer-events: none !important;
 }
 
-.ech-show-ability-menu .ability-menu ul {
+.ech-show-ability-menu .ability-menu:where(:not(.extended-combat-hud.ech-style-fantasy *)) ul {
     &:first-child {
         max-height: calc(100vh - (375px + 37px + 1rem));
     }

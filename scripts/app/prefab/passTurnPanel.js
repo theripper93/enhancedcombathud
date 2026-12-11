@@ -1,5 +1,6 @@
 import {ActionPanel} from "../components/main/actionPanel.js";
 import {ActionButton} from "../components/main/buttons/actionButton.js";
+import { needsInitiative, rollInitiative } from "../initiative.js";
 
 
 export class PassTurnPanel extends ActionPanel {
@@ -25,8 +26,27 @@ export class PassTurnPanel extends ActionPanel {
 
 class PassTurnButton extends ActionButton{
 
+  get isTurn() {
+    return !!game.combat?.started && game.combat.combatant?.actor === this.actor;
+  }
+
+  get needsInitiative() {
+    return ui.ARGON.isFantasy && needsInitiative(this.actor, this.token);
+  }
+
   get visible() {
-    return !!game.combat?.started && game.combat?.combatant?.actor === this.actor;
+    return ui.ARGON.isFantasy ? !!game.combat?.started || this.needsInitiative : this.isTurn;
+  }
+
+  setVisibility() {
+    super.setVisibility();
+    const initiative = this.needsInitiative;
+    this.element.classList.toggle("ech-roll-initiative", initiative);
+    if (ui.ARGON.isFantasy) this.element.dataset.tooltip = game.i18n.localize(initiative ? "COMBAT.InitiativeRoll" : this.label);
+    this.element.classList.toggle("ech-waiting", ui.ARGON.isFantasy && !initiative && !this.isTurn);
+    const turn = this.isTurn && `${game.combat.id}.${game.combat.round}.${game.combat.turn}`;
+    if (turn && PassTurnButton.pulse?.turn !== turn) PassTurnButton.pulse = { turn, element: this.element };
+    this.element.classList.toggle("ech-turn-start", !!turn && PassTurnButton.pulse.element === this.element);
   }
 
   get colorScheme() {
@@ -42,6 +62,7 @@ class PassTurnButton extends ActionButton{
   }
 
   async _onLeftClick(event) {
-    game.combat?.nextTurn();
+    if (this.needsInitiative) return rollInitiative(this.actor, this.token);
+    if (this.isTurn) game.combat.nextTurn();
   }
 }

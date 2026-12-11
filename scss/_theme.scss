@@ -2,7 +2,9 @@
 .extended-combat-hud {
     color: var(--ech-mainAction-base-color);
     font-family: var(--ech-font-family);
+}
 
+.extended-combat-hud:where(:not(.ech-style-fantasy)) {
     /* ========== ActionHud.css - Action Containers ========== */
     .actions-container:before {
         /* ADD THEME OPTIONS */
@@ -321,77 +323,6 @@
             background-color: var(--ech-movement-dangerMovement-background);
             box-shadow: 0px 0px 10px 0px var(--ech-movement-dangerMovement-boxShadow);
         }
-    }
-
-}
-
-/* ========== highjacked-window.css ========== */
-.ech-highjack-window {
-    font-family: var(--ech-font-family);
-
-    &.window-app .window-header {
-        background-color: var(--ech-tooltip-header-background);
-        border-color: var(--ech-tooltip-header-border);
-        color: var(--ech-tooltip-header-color);
-    }
-
-    &.window-app .window-content {
-        background-color: var(--ech-tooltip-body-background);
-        border-color: var(--ech-tooltip-body-border);
-        color: var(--ech-tooltip-body-color);
-    }
-
-    &.window-app .window-content .form-group label,
-    &.window-app .window-content .form-group input,
-    &.window-app .window-content .form-group select {
-        color: var(--ech-tooltip-body-color);
-    }
-
-    &.window-app .window-content .form-group input,
-    &.window-app .window-content .form-group select {
-        /* ADD THEME OPTIONS */
-        background: rgba(0 0 0 / 0.5);
-    }
-
-    &.window-app .window-content .form-group select * {
-        background-color: var(--ech-tooltip-body-background);
-        border-color: var(--ech-tooltip-body-border);
-    }
-
-    &.window-app .window-content .form-group input:disabled,
-    &.window-app .window-content .form-group input::placeholder {
-        color: var(--ech-tooltip-body-color);
-    }
-
-    &.dialog .dialog-buttons button {
-        background-color: var(--ech-buttons-base-background);
-        border-color: var(--ech-buttons-base-border);
-        border-style: solid;
-        color: var(--ech-buttons-base-color);
-        cursor: pointer;
-        opacity: 0.7;
-        transition: all 0.3s ease-in-out;
-    }
-
-    &.dialog .dialog-buttons button.default {
-        background-color: var(--ech-buttons-hover-background);
-        border-color: var(--ech-buttons-hover-border);
-        border-style: solid;
-        color: var(--ech-buttons-hover-color);
-        opacity: 0.8;
-    }
-
-    &.dialog .dialog-buttons button:hover,
-    &.dialog .dialog-buttons button:active,
-    &.dialog .dialog-buttons button:focus,
-    &.dialog .dialog-buttons button .active {
-        background-color: var(--ech-buttons-hover-background);
-        border-color: var(--ech-buttons-hover-border);
-        color: var(--ech-buttons-hover-color);
-        opacity: 1;
-        /* REMOVE FOUNDRY STYLING */
-        outline: none;
-        box-shadow: none;
     }
 
 }

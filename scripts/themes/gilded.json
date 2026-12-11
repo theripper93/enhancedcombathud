@@ -1,0 +1,114 @@
+{
+  "portrait": {
+    "base": {
+      "background": "#7a5230e6",
+      "color": "#ead9b0ff",
+      "border": "#8a6a3aff"
+    }
+  },
+  "mainAction": {
+    "base": {
+      "background": "#6b4a24e6",
+      "color": "#f3e6c4ff",
+      "border": "#8a6a3aff"
+    },
+    "hover": {
+      "background": "#8c6430e6",
+      "color": "#f3e6c4ff",
+      "border": "#c9a25aff"
+    }
+  },
+  "bonusAction": {
+    "base": {
+      "background": "#3e3a7ae6",
+      "color": "#f3e6c4ff",
+      "border": "#8a6a3aff"
+    },
+    "hover": {
+      "background": "#5a55a3e6",
+      "color": "#f3e6c4ff",
+      "border": "#c9a25aff"
+    }
+  },
+  "freeAction": {
+    "base": {
+      "background": "#8a6a2ae6",
+      "color": "#f3e6c4ff",
+      "border": "#8a6a3aff"
+    },
+    "hover": {
+      "background": "#a8843ae6",
+      "color": "#f3e6c4ff",
+      "border": "#c9a25aff"
+    }
+  },
+  "reaction": {
+    "base": {
+      "background": "#7a2424e6",
+      "color": "#f3e6c4ff",
+      "border": "#8a6a3aff"
+    },
+    "hover": {
+      "background": "#9c3434e6",
+      "color": "#f3e6c4ff",
+      "border": "#c9a25aff"
+    }
+  },
+  "endTurn": {
+    "base": {
+      "background": "#2f5a32e6",
+      "color": "#f3e6c4ff",
+      "border": "#8a6a3aff"
+    },
+    "hover": {
+      "background": "#3f7a44e6",
+      "color": "#f3e6c4ff",
+      "border": "#c9a25aff"
+    }
+  },
+  "tooltip": {
+    "header": {
+      "background": "#2a1d12f2",
+      "color": "#ead9b0ff",
+      "border": "#8a6a3aff"
+    },
+    "subtitle": {
+      "background": "#6b4a24ff",
+      "color": "#f3e6c4ff",
+      "border": "#8a6a3aff"
+    },
+    "body": {
+      "background": "#1c140cf2",
+      "color": "#ead9b0ff",
+      "border": "#8a6a3aff"
+    }
+  },
+  "abilityMenu": {
+    "background": "#2a1d12e6",
+    "color": "#ead9b0ff",
+    "border": "#8a6a3aff",
+    "base": { "color": "#ead9b0ff", "boxShadow": "#8a6a3a00" },
+    "hover": { "color": "#f6e3a8ff", "boxShadow": "#c9a25acc" }
+  },
+  "buttons": {
+    "base": {
+      "background": "#c9a24aff",
+      "color": "#1c140cff",
+      "border": "#c9a24aff"
+    },
+    "hover": {
+      "background": "#e6c36aff",
+      "color": "#1c140cff",
+      "border": "#e6c36aff"
+    }
+  },
+  "movement": {
+    "used": { "background": "#5a4a3880", "boxShadow": "#00000000" },
+    "baseMovement": { "background": "#c9a24aff", "boxShadow": "#e6c36acc" },
+    "dashMovement": { "background": "#e8d9a0ff", "boxShadow": "#f3e6c4cc" },
+    "dangerMovement": { "background": "#b33a2aff", "boxShadow": "#c9584acc" }
+  },
+  "blur": {
+    "amount": "blur(6px)"
+  }
+}

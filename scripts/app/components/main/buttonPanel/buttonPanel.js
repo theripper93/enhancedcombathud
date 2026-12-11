@@ -28,6 +28,8 @@ export class ButtonPanel extends ArgonComponent {
         if (toggle) ui.ARGON.collapseAllPanels();
         if (noTransition) this.element.style.transition = "none";
         this.element.classList.toggle("show", toggle);
+        this.parent?.element?.classList.toggle("ech-panel-open", toggle);
+        if (toggle) ui.ARGON.centerTray(this.element, this.parent?.element);
         if (noTransition) setTimeout(() => (this.element.style.transition = null), 1);
         this.saveState();
     }

@@ -103,6 +103,12 @@ export class AccordionPanelCategory extends ArgonComponent {
     async _renderInner() {
         await super._renderInner();
         const buttonContainer = this.buttonContainer;
+        if (ui.ARGON.isFantasy) {
+            const label = game.i18n.localize(this.label);
+            const title = this.element.querySelector(".feature-accordion-title");
+            title.dataset.tooltip = label;
+            this.element.classList.toggle("ech-item-category", !!this.actor?.items.getName(label));
+        }
         this._buttons.forEach((button) => {
             button._parent = this;
             buttonContainer.appendChild(button.element);

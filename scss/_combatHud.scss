@@ -1,4 +1,4 @@
-.extended-combat-hud {
+.extended-combat-hud:where(:not(.ech-style-fantasy)) {
     backface-visibility: hidden;
     bottom: 15px;
     display: flex;
@@ -11,7 +11,9 @@
     pointer-events: none;
     transition: all 0.2s ease-in-out;
     z-index: 100;
+}
 
+.extended-combat-hud {
     *,
     :before,
     :after {
@@ -53,20 +55,8 @@
         z-index: -1;
     }
 
-    &.loaded {
+    &:where(:not(.ech-style-fantasy)).loaded {
         transition: all 0.3s ease-in-out;
-    }
-
-    &.fade-out-inactive-true {
-        opacity: var(--ech-fadeout-opacity);
-        transition-property: opacity;
-        transition-duration: 1s;
-        transition-delay: var(--ech-fadeout-deleay);
-    }
-
-    &:hover {
-        opacity: 1;
-        transition-delay: 0s;
     }
 
 }

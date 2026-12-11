@@ -140,6 +140,7 @@ export class ArgonComponent {
         this.element.replaceChildren(...template.content.firstElementChild.childNodes);
         this.setColorScheme();
         this.setVisibility();
+        if (ui.ARGON?.isFantasy && !this.hasTooltip && this.label && this.element.classList.contains("action-element")) this.element.dataset.tooltip = game.i18n.localize(this.label);
     }
 
     async activateListeners(html) {}

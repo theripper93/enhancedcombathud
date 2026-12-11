@@ -1,0 +1,114 @@
+@function solid($name) {
+    @return rgb(from var(--ech-#{$name}) r g b);
+}
+
+@mixin frame($radius: 8px, $fill: var(--fx-frame), $glow: 55%, $drop: null) {
+    background: linear-gradient(color-mix(in oklab, var(--fx-frame-hi) 70%, transparent), transparent $glow), $fill;
+    border: 1px solid var(--fx-trim-dim);
+    border-radius: $radius;
+    box-shadow: 0 0 0 1px black, inset 0 1px 0 var(--fx-sheen), $drop;
+}
+
+@function tab-piece($path) {
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 21'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E");
+}
+
+$tab-left: "M14 0.5H13.5A4 4 0 0 0 9.5 4.5V12.5A8 8 0 0 1 1.5 20.5H0";
+$tab-right: "M0 0.5H0.5A4 4 0 0 1 4.5 4.5V12.5A8 8 0 0 0 12.5 20.5H14";
+$tab-line-left: tab-piece("#{$tab-left}' fill='none' stroke='black");
+$tab-line-right: tab-piece("#{$tab-right}' fill='none' stroke='black");
+$tab-fill-left: tab-piece("#{$tab-left}V21H14Z");
+$tab-fill-right: tab-piece("#{$tab-right}V21H0Z");
+
+@mixin tab-layer($left, $right, $middle) {
+    mask:
+        $left left top / 14px 21px no-repeat,
+        $right right top / 14px 21px no-repeat,
+        $middle center top / calc(100% - 26px) 21px no-repeat;
+}
+
+@mixin tab {
+    height: calc(var(--fx-tab) + 4px);
+    margin-bottom: -4px;
+    isolation: isolate;
+
+    &:before,
+    &:after {
+        content: "";
+        position: absolute;
+        inset: 0 -9px;
+        pointer-events: none;
+    }
+
+    &:before {
+        z-index: -1;
+        background: linear-gradient(var(--fx-frame-hi), var(--fx-frame));
+        @include tab-layer($tab-fill-left, $tab-fill-right, linear-gradient(black, black));
+    }
+
+    &:after {
+        background: var(--fx-trim-dim);
+        @include tab-layer($tab-line-left, $tab-line-right, linear-gradient(transparent 0, black 0 1px, transparent 1px));
+    }
+}
+
+@mixin scoop-rule($line: var(--fx-trim-dim), $s: 7px) {
+    $arc: transparent calc(#{$s} - 1.2px), $line calc(#{$s} - 1px), $line calc(#{$s} - 0.2px), transparent $s;
+    background:
+        radial-gradient(circle at 0 0, $arc) left top / $s $s no-repeat,
+        radial-gradient(circle at 100% 0, $arc) right top / $s $s no-repeat,
+        radial-gradient(circle at 0 100%, $arc) left bottom / $s $s no-repeat,
+        radial-gradient(circle at 100% 100%, $arc) right bottom / $s $s no-repeat,
+        linear-gradient($line, $line) center top / calc(100% - #{2 * $s}) 1px no-repeat,
+        linear-gradient($line, $line) center bottom / calc(100% - #{2 * $s}) 1px no-repeat,
+        linear-gradient($line, $line) left center / 1px calc(100% - #{2 * $s}) no-repeat,
+        linear-gradient($line, $line) right center / 1px calc(100% - #{2 * $s}) no-repeat;
+}
+
+@mixin diamond($size: 8px) {
+    width: $size;
+    height: $size;
+    transform: rotate(45deg);
+    border-radius: 1px;
+}
+
+$fx-font: "Modesto Condensed", var(--font-h1), serif;
+
+@mixin title-font {
+    font-family: $fx-font;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+body.ech-style-fantasy {
+    --ech-slot: 42px;
+    --ech-gap: 4px;
+    --fx-base: #{solid(portrait-base-background)};
+    --fx-frame: color-mix(in oklab, var(--fx-base) 24%, black);
+    --fx-glass: color-mix(in oklab, var(--fx-frame) 82%, transparent);
+    --fx-blur: var(--ech-blur-amount, blur(6px));
+    --fx-frame-hi: color-mix(in oklab, var(--fx-base) 38%, black);
+    --fx-frame-lo: color-mix(in oklab, var(--fx-base) 12%, black);
+    --fx-well: color-mix(in oklab, var(--fx-base) 9%, black);
+    --fx-trim: color-mix(in oklab, #{solid(portrait-base-border)} 50%, #{solid(portrait-base-color)});
+    --fx-trim-dim: color-mix(in oklab, var(--fx-trim) 42%, var(--fx-frame));
+    --fx-trim-faint: color-mix(in oklab, var(--fx-trim) 20%, var(--fx-frame));
+    --fx-sheen: color-mix(in oklab, var(--fx-trim) 30%, var(--fx-frame-hi));
+    --fx-text: #{solid(mainAction-base-color)};
+    --fx-text-dim: color-mix(in oklab, var(--fx-text) 62%, black);
+    --fx-accent: #{solid(buttons-base-background)};
+    --fx-accent-hi: color-mix(in oklab, #{solid(buttons-hover-background)} 70%, white);
+    --fx-main: color-mix(in oklab, #{solid(mainAction-base-background)} 70%, white);
+    --fx-bonus: color-mix(in oklab, #{solid(bonusAction-base-background)} 82%, white);
+    --fx-free: color-mix(in oklab, #{solid(freeAction-base-background)} 82%, white);
+    --fx-reaction: color-mix(in oklab, #{solid(reaction-base-background)} 82%, white);
+    --fx-endturn: color-mix(in oklab, #{solid(endTurn-base-background)} 85%, white);
+    --fx-bar1: #{solid(movement-dangerMovement-background)};
+    --fx-bar-ok: oklch(from var(--ech-endTurn-base-background) max(l, 0.62) max(c, 0.15) h);
+    --fx-bar2: oklch(from var(--ech-bonusAction-base-background) max(l, 0.58) max(c, 0.12) h);
+
+    &.ech-no-blur {
+        --fx-blur: none;
+    }
+}

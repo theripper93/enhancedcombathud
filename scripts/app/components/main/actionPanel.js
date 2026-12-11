@@ -30,6 +30,10 @@ export class ActionPanel extends ArgonComponent{
     return null;
   }
 
+  get colorScheme() {
+    return this._buttons?.find((button) => button.colorScheme > 0)?.colorScheme ?? null;
+  }
+
   _onNewRound(combat) {
   }
 
@@ -44,14 +48,12 @@ export class ActionPanel extends ArgonComponent{
 
   updateActionUse() {
     const actionsContainer = this.element.querySelector(".actions-uses-container");
+    if (!actionsContainer) return;
     if (this.maxActions === null || this.currentActions === null) {
       actionsContainer.innerHTML = "";
     }
-    if (!actionsContainer) return;
 
-    const childrenArray = Array.from(actionsContainer.children);
-
-    if (childrenArray.length !== this.maxActions) {
+    if (actionsContainer.children.length !== this.maxActions) {
       actionsContainer.innerHTML = "";
       for (let i = 0; i < this.maxActions; i++) {
         const action = document.createElement("div");
@@ -61,7 +63,7 @@ export class ActionPanel extends ArgonComponent{
     }
 
     let availableActions = this.currentActions;
-    for (const child of childrenArray) {
+    for (const child of actionsContainer.children) {
       child.classList.toggle("actions-used", availableActions <= 0);
       availableActions--;
     }
@@ -94,9 +96,13 @@ export class ActionPanel extends ArgonComponent{
   async _renderInner() {
     await super._renderInner();
     this.element.dataset.title = localize(this.label);
+    const usesContainer = this.element.querySelector(".actions-uses-container");
+    if (usesContainer) usesContainer.dataset.title = this.element.dataset.title;
     const buttons = this._preparedButtons ?? await this._getButtons();
     this._preparedButtons = null;
     this._buttons = buttons;
+    this.element.classList.remove("bonus-action", "free-action", "reaction");
+    this.setColorScheme();
     for (const button of buttons) {
       button._parent = this;
       this.element.appendChild(button.element);

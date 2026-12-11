@@ -1,0 +1,310 @@
+.extended-combat-hud.ech-style-fantasy {
+    .actions-container {
+        --group-tint: var(--fx-main);
+        position: relative;
+        display: grid;
+        grid-template-rows: repeat(2, var(--ech-slot));
+        grid-auto-flow: column;
+        grid-auto-columns: var(--ech-slot);
+        justify-content: center;
+        align-content: center;
+        gap: var(--ech-gap);
+        padding: 0 4px;
+
+        &.bonus-action {
+            --group-tint: var(--fx-bonus);
+        }
+
+        &.free-action {
+            --group-tint: var(--fx-free);
+        }
+
+        &.reaction {
+            --group-tint: var(--fx-reaction);
+        }
+
+        .actions-uses-container {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + var(--fx-plate-gap) + var(--fx-pad) - var(--fx-plate) / 2);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: max-content;
+            height: var(--fx-plate);
+            padding: 0 18px;
+            translate: -50% 0;
+            pointer-events: none;
+            isolation: isolate;
+
+            &:before {
+                content: "";
+                position: absolute;
+                inset: 1px 4px;
+                z-index: -1;
+                background:
+                    radial-gradient(closest-side, color-mix(in oklab, var(--group-tint) 22%, transparent), transparent),
+                    linear-gradient(var(--fx-frame-hi), var(--fx-frame-lo));
+                border: 1px solid color-mix(in oklab, var(--group-tint) 60%, var(--fx-trim));
+                border-radius: 999px;
+                box-shadow:
+                    0 0 0 1px black,
+                    inset 0 1px 0 color-mix(in oklab, var(--group-tint) 35%, transparent),
+                    0 0 6px color-mix(in oklab, var(--group-tint) 35%, transparent);
+            }
+
+            &:after {
+                content: attr(data-title);
+                color: color-mix(in oklab, var(--group-tint) 30%, var(--fx-text));
+                font-size: 13px;
+                line-height: var(--fx-plate);
+                white-space: nowrap;
+                text-shadow: 0 0 8px color-mix(in oklab, var(--group-tint) 60%, transparent), 0 1px 0 black;
+                @include title-font;
+                letter-spacing: 0.12em;
+            }
+        }
+
+        .action-pip {
+            flex: none;
+            @include diamond(8px);
+            background: color-mix(in oklab, var(--group-tint) 70%, white);
+            border: 1px solid black;
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+            transition: 0.2s ease-in-out;
+            transition-property: background-color, border-color, box-shadow;
+
+            &.actions-used {
+                background: transparent;
+                border-color: var(--fx-text-dim);
+                box-shadow: none;
+            }
+        }
+    }
+
+    .action-element-container {
+        display: contents;
+    }
+
+    .action-element,
+    .feature-element {
+        --slot-tint: var(--group-tint, var(--fx-main));
+        position: relative;
+        width: var(--ech-slot);
+        height: var(--ech-slot);
+        flex: none;
+        background-color: var(--fx-well);
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        border: 1px solid color-mix(in oklab, var(--slot-tint) 55%, black);
+        border-radius: 5px;
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.12),
+            inset 0 -1px 0 rgb(0 0 0 / 0.6),
+            inset 0 0 0 1px rgb(0 0 0 / 0.75),
+            0 1px 0 var(--fx-trim-faint),
+            0 0 0 1px var(--fx-frame-lo);
+        color: var(--fx-text);
+        cursor: pointer;
+        pointer-events: all;
+        transition: border-color 0.15s, filter 0.15s;
+
+        &:hover {
+            border-color: color-mix(in oklab, var(--slot-tint) 70%, white);
+            filter: brightness(1.15);
+        }
+
+        &.bonus-action {
+            --slot-tint: var(--fx-bonus);
+        }
+
+        &.free-action {
+            --slot-tint: var(--fx-free);
+        }
+
+        &.reaction {
+            --slot-tint: var(--fx-reaction);
+        }
+
+        .action-element-title,
+        .feature-element-title {
+            display: none;
+        }
+    }
+
+    .action-element:not(.item-button) {
+        background-color: color-mix(in oklab, var(--slot-tint) 26%, var(--fx-well));
+        background-size: 64%;
+    }
+
+    .ech-glyph {
+        position: absolute;
+        inset: 19%;
+        pointer-events: none;
+        filter: drop-shadow(0 1px 0 black) drop-shadow(0 0 3px rgb(0 0 0 / 0.7));
+
+        &:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(color-mix(in oklab, var(--fx-text) 85%, white), color-mix(in oklab, var(--fx-trim) 70%, var(--fx-text)));
+            mask: var(--glyph) center / contain no-repeat;
+        }
+    }
+
+    .ech-pass-turn .ech-glyph {
+        display: none;
+    }
+
+    .action-element.ech-tray-button {
+        order: -1000;
+        background-color: color-mix(in oklab, var(--fx-trim) 18%, var(--fx-frame-hi));
+        background-size: 58%;
+        border-color: var(--fx-trim-dim);
+        box-shadow:
+            0 0 0 1px black,
+            inset 0 1px 0 color-mix(in oklab, var(--fx-trim) 55%, transparent),
+            inset 0 -12px 10px -8px var(--fx-frame-lo);
+
+        &:hover {
+            border-color: var(--fx-trim);
+        }
+
+        &.ech-panel-open {
+            background-color: var(--fx-well);
+            border-color: var(--fx-accent-hi);
+            box-shadow: 0 0 0 1px black, inset 0 2px 5px black;
+
+            > .ech-glyph:before {
+                background: var(--fx-accent-hi);
+            }
+        }
+    }
+
+    .quantity-1,
+    .quantity-2,
+    .action-element.has-count:after {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 15px;
+        height: 14px;
+        padding: 0 3px;
+        background: rgb(0 0 0 / 0.78);
+        border: 1px solid var(--fx-trim-faint);
+        border-radius: 3px;
+        color: white;
+        font: 700 12px/1 $fx-font;
+        text-shadow: 0 0 3px black;
+        pointer-events: none;
+        z-index: 1;
+
+        .border-triangle {
+            display: none;
+        }
+    }
+
+    .quantity-1,
+    .action-element.has-count:after {
+        right: -1px;
+        bottom: -1px;
+    }
+
+    .quantity-2 {
+        right: -1px;
+        top: -1px;
+    }
+
+    .action-element.has-count:after {
+        content: attr(data-item-count);
+    }
+
+    .ech-bar > .ech-endturn {
+        padding-left: 10px;
+    }
+
+    .ech-pass-turn {
+        display: flex;
+        min-width: 0;
+        padding: 0;
+
+        .actions-uses-container {
+            display: none;
+        }
+
+        .action-element {
+            --seal: 74px;
+            --seal-ink: color-mix(in oklab, var(--fx-endturn) 18%, white);
+            display: grid;
+            place-content: center;
+            width: var(--seal);
+            height: var(--seal);
+            border: 3px solid color-mix(in oklab, var(--fx-trim) 75%, var(--fx-frame));
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--fx-endturn) 88%, var(--fx-frame)), color-mix(in oklab, var(--fx-endturn) 42%, var(--fx-frame-lo)) 80%) !important;
+            box-shadow: 0 0 0 1px black, 0 1px 0 2px var(--fx-frame-hi), inset 0 0 0 1px black, inset 0 2px 0 1px rgb(255 255 255 / 0.16), inset 0 -8px 12px rgb(0 0 0 / 0.45);
+            transition: filter 0.15s, border-color 0.15s, translate 0.08s;
+
+            &.ech-turn-start {
+                animation: ech-turn-start 0.7s ease-out 2;
+            }
+
+            &:before {
+                content: "";
+                position: static;
+                z-index: auto;
+                width: 40px;
+                height: 40px;
+                background: var(--seal-ink);
+                mask: url(../icons/duration.webp) center / contain no-repeat;
+                backdrop-filter: none;
+                transition: rotate 0.35s ease-in-out;
+            }
+
+            &:hover {
+                filter: brightness(1.2);
+                border-color: var(--fx-accent-hi);
+
+                &:before {
+                    rotate: 180deg;
+                }
+            }
+
+            &.ech-roll-initiative {
+                --seal-ink: color-mix(in oklab, var(--fx-main) 25%, white);
+                background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--fx-main) 80%, var(--fx-frame)), color-mix(in oklab, var(--fx-main) 35%, var(--fx-frame-lo)) 80%) !important;
+
+                &:before {
+                    width: 36px;
+                    height: 36px;
+                    mask-image: url(../icons/crossed-swords.webp);
+                    rotate: none;
+                }
+            }
+
+            &:active {
+                translate: 0 1px;
+                filter: brightness(0.9);
+                box-shadow: 0 0 0 1px black, inset 0 0 0 1px black, inset 0 4px 10px rgb(0 0 0 / 0.7);
+            }
+
+            &.ech-waiting {
+                --seal-ink: var(--fx-text-dim);
+                border-color: var(--fx-trim-dim);
+                background: radial-gradient(circle at 50% 30%, var(--fx-frame-hi), var(--fx-frame-lo) 80%) !important;
+                pointer-events: none;
+            }
+        }
+    }
+}
+
+@keyframes ech-turn-start {
+    from {
+        box-shadow: 0 0 0 1px black, 0 0 0 3px var(--fx-accent-hi);
+    }
+    to {
+        box-shadow: 0 0 0 1px black, 0 0 0 3px transparent;
+    }
+}

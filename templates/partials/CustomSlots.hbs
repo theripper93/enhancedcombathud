@@ -1,0 +1,21 @@
+<div class="ech-custom-slots">
+	<div class="ech-custom-tab">
+		{{#if hotbar}}
+		<a class="ech-custom-page" data-page-delta="-1"><i class="fa-solid fa-caret-left"></i></a>
+		<span class="ech-custom-page-number">{{page}}</span>
+		<a class="ech-custom-page" data-page-delta="1"><i class="fa-solid fa-caret-right"></i></a>
+		{{/if}}
+		<a class="ech-custom-hotbar{{#if hotbar}} active{{/if}}" data-tooltip="{{localize "enhancedcombathud.customSlots.hotbar"}}"><i class="fa-solid fa-table-cells"></i></a>
+		<a class="ech-custom-edit{{#if editing}} active{{/if}}" data-tooltip="{{localize "enhancedcombathud.customSlots.edit"}}"><i class="fa-solid {{#if editing}}fa-check{{else}}fa-pencil{{/if}}"></i></a>
+	</div>
+	<div class="ech-custom-grid{{#if hotbar}} hotbar{{/if}}">
+		{{#each hotbarSlots}}
+		<div class="ech-custom-slot{{#if empty}} empty{{/if}}" data-hotbar-slot="{{slot}}">
+			<span class="ech-custom-key"></span>
+		</div>
+		{{/each}}
+		{{#unless hotbar}}
+		<div class="ech-custom-slot empty ech-custom-add" data-tooltip="{{localize "enhancedcombathud.customSlots.add"}}"></div>
+		{{/unless}}
+	</div>
+</div>

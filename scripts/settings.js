@@ -1,12 +1,13 @@
 import { defaultTheme } from "./config.js";
 import { EchThemeOptions } from "./app/EchThemeOptions.js";
+import { WorldSettingsMenu, ClientSettingsMenu } from "./app/settingsMenu.js";
 
 export function registerSettings() {
         game.settings.register("enhancedcombathud", "globalTheme", {
         name: game.i18n.localize("enhancedcombathud.settings.globalTheme.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.globalTheme.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: String,
         requiresReload: true,
         choices: {
@@ -31,6 +32,20 @@ export function registerSettings() {
         },
     });
 
+    game.settings.register("enhancedcombathud", "styleOnboarding", {
+        type: Boolean,
+        default: false,
+        scope: "world",
+        config: false,
+    });
+
+    game.settings.register("enhancedcombathud", "hudState", {
+        type: Object,
+        default: {},
+        scope: "client",
+        config: false,
+    });
+
     game.settings.register("enhancedcombathud", "targetPickerGuideShown", {
         type: Boolean,
         default: false,
@@ -48,11 +63,49 @@ export function registerSettings() {
         restricted: globalTheme === "world",
     });
 
+    game.settings.registerMenu("enhancedcombathud", "worldSettings", {
+        name: game.i18n.localize("enhancedcombathud.settings.worldMenu.name"),
+        label: game.i18n.localize("enhancedcombathud.settings.worldMenu.label"),
+        hint: game.i18n.localize("enhancedcombathud.settings.worldMenu.hint"),
+        icon: "fas fa-globe",
+        type: WorldSettingsMenu,
+        restricted: true,
+    });
+
+    game.settings.registerMenu("enhancedcombathud", "clientSettings", {
+        name: game.i18n.localize("enhancedcombathud.settings.clientMenu.name"),
+        label: game.i18n.localize("enhancedcombathud.settings.clientMenu.label"),
+        hint: game.i18n.localize("enhancedcombathud.settings.clientMenu.hint"),
+        icon: "fas fa-user",
+        type: ClientSettingsMenu,
+        restricted: false,
+    });
+
+    game.settings.register("enhancedcombathud", "hudStyle", {
+        name: game.i18n.localize("enhancedcombathud.settings.hudStyle.name"),
+        scope: "world",
+        config: false,
+        type: String,
+        choices: {
+            classic: game.i18n.localize("enhancedcombathud.settings.hudStyle.choices.classic"),
+            fantasy: game.i18n.localize("enhancedcombathud.settings.hudStyle.choices.fantasy"),
+        },
+        default: "classic",
+        onChange: async (value) => {
+            document.body.classList.toggle("ech-style-fantasy", value === "fantasy");
+            ui.ARGON._isFantasy = value === "fantasy";
+            const target = ui.ARGON._target;
+            await ui.ARGON.bind(null);
+            if (target) ui.ARGON.bind(target);
+        },
+    });
+    document.body.classList.toggle("ech-style-fantasy", game.settings.get("enhancedcombathud", "hudStyle") === "fantasy");
+
     game.settings.register("enhancedcombathud", "rangefinder", {
         name: game.i18n.localize("enhancedcombathud.settings.rangefinder.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.rangefinder.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: Boolean,
         default: true,
         onChange: () => ui.ARGON.refresh(),
@@ -62,17 +115,15 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.rangepicker.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.rangepicker.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: Boolean,
         default: true,
         onChange: () => ui.ARGON.refresh(),
     });
 
     game.settings.register("enhancedcombathud", "rangepickerclear", {
-        name: game.i18n.localize("enhancedcombathud.settings.rangepickerclear.name"),
-        hint: game.i18n.localize("enhancedcombathud.settings.rangepickerclear.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: Boolean,
         default: false,
         onChange: () => ui.ARGON.refresh(),
@@ -82,26 +133,17 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.openCombatStart.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.openCombatStart.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: Boolean,
         default: false,
         onChange: () => ui.ARGON.refresh(),
-    });
-
-    game.settings.register("enhancedcombathud", "dialogTheme", {
-        name: game.i18n.localize("enhancedcombathud.settings.dialogTheme.name"),
-        hint: game.i18n.localize("enhancedcombathud.settings.dialogTheme.hint"),
-        scope: "world",
-        config: true,
-        type: Boolean,
-        default: true,
     });
 
     game.settings.register("enhancedcombathud", "autoScale", {
         name: game.i18n.localize("enhancedcombathud.settings.autoScale.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.autoScale.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Boolean,
         default: true,
         onChange: () => ui.ARGON.refresh(),
@@ -111,7 +153,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.scale.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.scale.hint"),
         scope: "client",
-        config: true,
+        config: false,
         range: {
             min: 0.1,
             max: 1,
@@ -126,7 +168,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.alwaysOn.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.alwaysOn.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Boolean,
         default: false,
         onChange: () => ui.ARGON.refresh(),
@@ -136,7 +178,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.leftPos.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.leftPos.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Number,
         default: 15,
         onChange: () => ui.ARGON.refresh(),
@@ -146,7 +188,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.botPos.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.botPos.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Number,
         default: 15,
         onChange: () => ui.ARGON.refresh(),
@@ -155,20 +197,10 @@ export function registerSettings() {
     game.settings.register("enhancedcombathud", "hideMacroPlayers", {
         name: game.i18n.localize("enhancedcombathud.settings.hideMacroPlayers.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.hideMacroPlayers.hint"),
-        scope: "client",
-        config: true,
+        scope: "world",
+        config: false,
         type: Boolean,
         default: true,
-        onChange: () => ui.ARGON.refresh(),
-    });
-
-    game.settings.register("enhancedcombathud", "playerDetailsBottom", {
-        name: game.i18n.localize("enhancedcombathud.settings.playerDetailsBottom.name"),
-        hint: game.i18n.localize("enhancedcombathud.settings.playerDetailsBottom.hint"),
-        scope: "client",
-        config: true,
-        type: Boolean,
-        default: false,
         onChange: () => ui.ARGON.refresh(),
     });
 
@@ -176,7 +208,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.showTooltips.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.showTooltips.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Boolean,
         default: true,
         onChange: () => ui.ARGON.refresh(),
@@ -186,7 +218,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.tooltipScale.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.tooltipScale.hint"),
         scope: "client",
-        config: true,
+        config: false,
         range: {
             min: 0.1,
             max: 1,
@@ -201,51 +233,17 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.fadeOutInactive.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.fadeOutInactive.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Boolean,
         default: false,
-        onChange: () => {
-            ui.ARGON.setColorSettings();
-            ui.ARGON.refresh();
-        },
-    });
-
-    game.settings.register("enhancedcombathud", "fadeoutDelay", {
-        name: game.i18n.localize("enhancedcombathud.settings.fadeoutDelay.name"),
-        hint: game.i18n.localize("enhancedcombathud.settings.fadeoutDelay.hint"),
-        scope: "client",
-        config: true,
-        type: Number,
-        default: 4,
-        onChange: () => {
-            ui.ARGON.setColorSettings();
-            ui.ARGON.refresh();
-        },
-    });
-
-    game.settings.register("enhancedcombathud", "fadeoutOpacity", {
-        name: game.i18n.localize("enhancedcombathud.settings.fadeoutOpacity.name"),
-        hint: game.i18n.localize("enhancedcombathud.settings.fadeoutOpacity.hint"),
-        scope: "client",
-        config: true,
-        type: Number,
-        range: {
-            min: 0,
-            max: 1,
-            step: 0.05,
-        },
-        default: 0.1,
-        onChange: () => {
-            ui.ARGON.setColorSettings();
-            ui.ARGON.refresh();
-        },
+        onChange: (value) => ui.ARGON.element?.classList.toggle("faded-ui", value),
     });
 
     game.settings.register("enhancedcombathud", "noBlur", {
         name: game.i18n.localize("enhancedcombathud.settings.noBlur.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.noBlur.hint"),
         scope: "client",
-        config: true,
+        config: false,
         type: Boolean,
         default: false,
         onChange: () => {
@@ -258,19 +256,9 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.showConditionsPanel.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.showConditionsPanel.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: Boolean,
         default: true,
-        onChange: () => ui.ARGON.refresh(),
-    });
-
-    game.settings.register("enhancedcombathud", "hideInitiativeButton", {
-        name: game.i18n.localize("enhancedcombathud.settings.hideInitiativeButton.name"),
-        hint: game.i18n.localize("enhancedcombathud.settings.hideInitiativeButton.hint"),
-        scope: "world",
-        config: true,
-        type: Boolean,
-        default: false,
         onChange: () => ui.ARGON.refresh(),
     });
 
@@ -278,7 +266,7 @@ export function registerSettings() {
         name: game.i18n.localize("enhancedcombathud.settings.suppressWarnings.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.suppressWarnings.hint"),
         scope: "world",
-        config: true,
+        config: false,
         type: Boolean,
         default: false,
     });

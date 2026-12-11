@@ -55,9 +55,19 @@ export class Tooltip {
 
         ui.ARGON._tooltip = this;
         game.tooltip.activate(this._triggerElement, { html: this.element, cssClass: `ech-tooltip-container ${this.directionClass}` , direction: this._orientation });
-        const scale = game.settings.get("enhancedcombathud", "tooltipScale");
-        document.querySelector(".ech-tooltip-container").style.setProperty('--ech-tooltip-scale', scale);
+        const container = game.tooltip.tooltip;
+        if (!container.classList.contains("ech-tooltip-container")) return this.element;
+        container.style.setProperty("--ech-tooltip-scale", game.settings.get("enhancedcombathud", "tooltipScale"));
+        if (ui.ARGON.isFantasy && ui.ARGON.element?.contains(this._triggerElement)) this._anchorAboveBar();
         return this.element;
+    }
+
+    _anchorAboveBar() {
+        const anchor = ui.ARGON.element.querySelector(".features-container.show") ?? ui.ARGON.element.querySelector(".ech-trays");
+        const tooltip = game.tooltip.tooltip;
+        if (!tooltip.style.bottom) return;
+        const bottom = window.innerHeight - anchor.getBoundingClientRect().top + 4;
+        tooltip.style.bottom = `${Math.min(bottom, window.innerHeight - tooltip.getBoundingClientRect().height)}px`;
     }
 
     async _renderInner() {

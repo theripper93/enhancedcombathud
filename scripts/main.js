@@ -2,6 +2,8 @@ import { CoreHud } from "./app/CoreHud.js";
 import { initConfig } from "./config.js";
 import { registerSettings } from "./settings.js";
 import { HTMLAlphaColorPickerElement } from "./AlphaColorPicker.js";
+import { interceptHotbarKeys } from "./app/hotkeys.js";
+import { showStyleOnboarding } from "./app/onboarding.js";
 import "../scss/module.scss";
 
 export const MODULE_ID = "enhancedcombathud";
@@ -23,6 +25,9 @@ Hooks.on("ready", () => {
   initConfig();
   registerSettings();
   ui.ARGON = new CoreHud();
+  ui.ARGON.restoreState();
+  interceptHotbarKeys();
+  showStyleOnboarding();
 });
 
 export function registerKeybindings() {

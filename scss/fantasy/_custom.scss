@@ -1,0 +1,260 @@
+.extended-combat-hud.ech-style-fantasy {
+    .ech-custom-slots {
+        position: relative;
+        display: flex;
+        align-self: stretch;
+        align-items: center;
+    }
+
+    .ech-custom-tab {
+        position: absolute;
+        bottom: calc(100% + var(--fx-pad) - 1px);
+        right: -4px;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        @include tab;
+
+        &:not(:has(> *)) {
+            display: none;
+        }
+    }
+
+    .ech-bar > .ech-custom:has(.ech-custom-empty) {
+        display: none;
+
+        &:has(.ech-pin-target) {
+            display: flex;
+        }
+    }
+
+    .ech-custom-slot.empty:is(.ech-pin-ghost, .ech-edit-slot) {
+        order: 1000;
+        width: var(--ech-slot);
+        height: var(--ech-slot);
+    }
+
+    .ech-custom-slot.empty.ech-pin-ghost {
+        border: 1px dashed var(--fx-accent-hi);
+        animation: ech-pin-ghost 0.9s ease-in-out infinite alternate;
+    }
+
+    .ech-custom-controls {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: 3px;
+        padding-left: 4px;
+        border-left: 1px solid var(--fx-trim-faint);
+
+        > a {
+            width: 18px;
+            height: 16px;
+            margin-bottom: 1px;
+            font-size: 11px;
+        }
+    }
+
+    .ech-custom-page-number {
+        min-width: 10px;
+        font: 700 12px/1 $fx-font;
+        text-align: center;
+        color: var(--fx-text-dim);
+    }
+
+    .ech-custom-edit,
+    .ech-custom-hotbar,
+    .ech-custom-page {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 20px;
+        font-size: 0.75rem;
+        color: var(--fx-trim);
+        cursor: pointer;
+
+        &:hover,
+        &.active {
+            color: var(--fx-accent-hi);
+        }
+    }
+
+    .ech-custom-page {
+        width: 18px;
+    }
+
+    .ech-custom-grid {
+        display: grid;
+        grid-template-rows: repeat(2, var(--ech-slot));
+        grid-auto-flow: column;
+        grid-auto-columns: var(--ech-slot);
+        gap: var(--ech-gap);
+        min-width: calc(var(--ech-slot) * 2 + var(--ech-gap));
+
+        &.hotbar {
+            grid-template-columns: repeat(5, var(--ech-slot));
+            grid-auto-flow: row;
+        }
+    }
+
+    .ech-custom-slot {
+        position: relative;
+
+        > .feature-element,
+        > .action-element {
+            position: absolute;
+            inset: 0;
+            width: auto;
+            height: auto;
+        }
+
+        &.empty {
+            background: var(--fx-well);
+            border: 1px solid color-mix(in oklab, var(--fx-trim) 55%, transparent);
+            border-radius: 5px;
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 2px 6px rgb(0 0 0 / 0.75);
+
+            &:hover {
+                border-color: color-mix(in oklab, var(--fx-accent) 60%, var(--fx-trim));
+            }
+
+            &:after {
+                content: "\2b";
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-content: center;
+                font: var(--fa-font-solid);
+                font-size: 16px;
+                color: color-mix(in oklab, var(--fx-trim) 35%, transparent);
+                pointer-events: none;
+            }
+        }
+
+        &.stale {
+            border-style: dashed;
+
+            &:after {
+                transform: rotate(45deg);
+                color: color-mix(in oklab, var(--fx-endturn) 50%, transparent);
+            }
+        }
+    }
+
+    .drop-target {
+        outline: 2px solid var(--fx-accent-hi);
+        outline-offset: 1px;
+    }
+
+    .ech-custom-key {
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        z-index: 2;
+        min-width: 13px;
+        height: 14px;
+        padding: 0 3px;
+        background: rgb(0 0 0 / 0.78);
+        border: 1px solid var(--fx-trim-faint);
+        border-radius: 3px;
+        color: var(--fx-text);
+        font: 700 12px/12px $fx-font;
+        text-align: center;
+        pointer-events: none;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .ech-custom-remove {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        z-index: 3;
+        display: none;
+        place-items: center;
+        width: 15px;
+        height: 15px;
+        font-size: 0.55rem;
+        color: var(--fx-text);
+        background: var(--fx-frame);
+        border: 1px solid var(--fx-trim);
+        border-radius: 50%;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--fx-endturn);
+            border-color: var(--fx-endturn);
+        }
+    }
+
+    &.ech-editing {
+        .ech-bar:before {
+            @include scoop-rule(var(--fx-accent));
+        }
+
+        .ech-hideable {
+            cursor: grab;
+        }
+
+        .weapon-set:not(.active, :hover) {
+            border-color: color-mix(in oklab, var(--fx-trim) 55%, transparent);
+        }
+
+        .action-element.ech-hideable:after {
+            content: "\f06e";
+            position: absolute;
+            inset: 1px 2px auto auto;
+            display: block;
+            width: auto;
+            min-width: 0;
+            height: auto;
+            padding: 0;
+            background: none;
+            border: none;
+            color: var(--fx-accent-hi);
+            font: 900 11px var(--font-awesome);
+            text-shadow: 0 0 2px black, 0 0 2px black;
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        .ech-user-hidden {
+            opacity: 0.4;
+            filter: grayscale(1);
+
+            &.action-element:after {
+                content: "\f070";
+                color: var(--fx-accent-hi);
+            }
+        }
+
+        .ech-custom-slot:not([data-hotbar-slot]) {
+            outline: 1px dashed color-mix(in oklab, var(--fx-accent) 65%, transparent);
+
+            &:not(.empty) {
+                cursor: grab;
+            }
+
+            > .feature-element,
+            > .action-element {
+                pointer-events: none;
+            }
+
+            &:not(.empty) .ech-custom-remove,
+            &.stale .ech-custom-remove {
+                display: grid;
+            }
+        }
+    }
+}
+
+@keyframes ech-pin-ghost {
+    from {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    to {
+        box-shadow: 0 0 8px 1px color-mix(in oklab, var(--fx-accent-hi) 45%, transparent);
+    }
+}
