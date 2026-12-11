@@ -141,10 +141,12 @@ export class CoreHud extends HandlebarsApplication {
     element.classList.toggle("ech-style-fantasy", this.isFantasy);
     element.classList.toggle("faded-ui", game.settings.get("enhancedcombathud", "fadeOutInactive"));
     const hotbar = document.getElementById("hotbar");
-    if (!this.isFantasy || !hotbar || document.getElementById(element.id)) return super._insertElement(element, options);
+    const bottom = document.getElementById("ui-bottom");
+    if (!this.isFantasy || !bottom || document.getElementById(element.id)) return super._insertElement(element, options);
     element.style.cssText = "";
     element.dataset.tooltipDirection = "UP";
-    hotbar.before(element);
+    if (hotbar?.parentElement === bottom) hotbar.before(element);
+    else bottom.append(element);
   }
 
   _onClose(options) {
@@ -155,7 +157,8 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   _toggleHotbarReplaced(toggle) {
-    document.getElementById("hotbar")?.classList.toggle("ech-hotbar-replaced", toggle && this.isFantasy && !!this.element?.querySelector(".ech-bar"));
+    const hotbar = document.getElementById("hotbar");
+    hotbar?.classList.toggle("ech-hotbar-replaced", toggle && this.isFantasy && hotbar.parentElement?.id === "ui-bottom" && !!this.element?.querySelector(".ech-bar"));
   }
 
   get buttonPanelContainer() {
