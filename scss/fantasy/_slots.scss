@@ -153,10 +153,6 @@
         }
     }
 
-    .ech-pass-turn .ech-glyph {
-        display: none;
-    }
-
     .action-element.ech-tray-button {
         order: -1000;
         background-color: color-mix(in oklab, var(--fx-trim) 18%, var(--fx-frame-hi));
@@ -251,23 +247,24 @@
                 animation: ech-turn-start 0.7s ease-out 2;
             }
 
-            &:before {
-                content: "";
-                position: static;
-                z-index: auto;
+            > .ech-glyph {
+                position: relative;
+                inset: auto;
                 width: 40px;
                 height: 40px;
-                background: var(--seal-ink);
-                mask: url(../icons/duration.webp) center / contain no-repeat;
-                backdrop-filter: none;
+                filter: none;
                 transition: rotate 0.35s ease-in-out;
+
+                &:before {
+                    background: var(--seal-ink);
+                }
             }
 
             &:hover {
                 filter: brightness(1.2);
                 border-color: var(--fx-accent-hi);
 
-                &:before {
+                > .ech-glyph {
                     rotate: 180deg;
                 }
             }
@@ -276,10 +273,9 @@
                 --seal-ink: color-mix(in oklab, var(--fx-main) 25%, white);
                 background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--fx-main) 80%, var(--fx-frame)), color-mix(in oklab, var(--fx-main) 35%, var(--fx-frame-lo)) 80%) !important;
 
-                &:before {
+                > .ech-glyph {
                     width: 36px;
                     height: 36px;
-                    mask-image: url(../icons/crossed-swords.webp);
                     rotate: none;
                 }
             }

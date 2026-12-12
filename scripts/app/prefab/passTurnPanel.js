@@ -1,6 +1,7 @@
 import {ActionPanel} from "../components/main/actionPanel.js";
 import {ActionButton} from "../components/main/buttons/actionButton.js";
 import { needsInitiative, rollInitiative } from "../initiative.js";
+import { setGlyph } from "../glyph.js";
 
 
 export class PassTurnPanel extends ActionPanel {
@@ -44,6 +45,7 @@ class PassTurnButton extends ActionButton{
     this.element.classList.toggle("ech-roll-initiative", initiative);
     if (ui.ARGON.isFantasy) this.element.dataset.tooltip = game.i18n.localize(initiative ? "COMBAT.InitiativeRoll" : this.label);
     this.element.classList.toggle("ech-waiting", ui.ARGON.isFantasy && !initiative && !this.isTurn);
+    if (ui.ARGON.isFantasy) setGlyph(this.element, this.icon);
     const turn = this.isTurn && `${game.combat.id}.${game.combat.round}.${game.combat.turn}`;
     if (turn && PassTurnButton.pulse?.turn !== turn) PassTurnButton.pulse = { turn, element: this.element };
     this.element.classList.toggle("ech-turn-start", !!turn && PassTurnButton.pulse.element === this.element);
@@ -58,7 +60,7 @@ class PassTurnButton extends ActionButton{
   }
 
   get icon() {
-    return "modules/enhancedcombathud/icons/duration.webp";
+    return `modules/enhancedcombathud/icons/${this.needsInitiative ? "crossed-swords" : "duration"}.webp`;
   }
 
   async _onLeftClick(event) {

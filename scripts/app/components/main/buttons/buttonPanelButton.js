@@ -50,8 +50,7 @@ export class ButtonPanelButton extends ArgonComponent{
   async _renderInner() {
     await super._renderInner();
     this.element.classList.add("ech-tray-button");
-    this.element.style.backgroundImage = `url("${this.icon}")`;
-    setGlyph(this.element, this.icon);
+    if (!setGlyph(this.element, this.icon)) this.element.style.backgroundImage = `url("${this.icon}")`;
     this.panel = await this._getPanel();
     this.panel._parent = this;
     this.buttonPanelContainer.appendChild(this.panel.element);
