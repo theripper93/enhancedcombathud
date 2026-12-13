@@ -209,7 +209,7 @@ export class CustomSlots extends ArgonComponent {
     const panels = new Map(barPanels().map((panel) => [panel.constructor.name, panel]));
     this._layout = this.entries.map((entry, index) => {
       const resolved = this._resolve(entry);
-      const panel = resolved?.item ? panels.get(entry.panel) ?? classify(resolved.doc, resolved.item) : null;
+      const panel = !resolved || entry.panel === null ? null : panels.get(entry.panel) ?? (resolved.item ? classify(resolved.doc, resolved.item) : null);
       return { index, entry, resolved, panel };
     });
     const hotbar = this.hotbarMode;
@@ -505,7 +505,9 @@ export class CustomSlots extends ArgonComponent {
     if (data.type === "ArgonCustomSlot") return this._savePinOrder();
     const hotbarSlot = slot?.dataset.hotbarSlot;
     if (hotbarSlot) return this._dropOnHotbar(data, Number(hotbarSlot));
-    const entry = await this._entryFromDropData(data);
+    const dropPanel = this.editing ? barPanels().find((panel) => panel.element.contains(event.target)) : null;
+    const targetPanel = dropPanel ? dropPanel.constructor.name : this.editing && this.element.contains(event.target) ? null : undefined;
+    const entry = await this._entryFromDropData(data, targetPanel);
     if (!entry) return ui.notifications.warn("enhancedcombathud.customSlots.invalidDrop", { localize: true });
     const entries = this.entries;
     if (entries.some((existing) => existing.ref === entry.ref)) return;
@@ -540,12 +542,12 @@ export class CustomSlots extends ArgonComponent {
     return macro?.inCompendium ? Macro.implementation.create(game.macros.fromCompendium(macro)) : macro;
   }
 
-  async _entryFromDropData(data) {
+  async _entryFromDropData(data, targetPanel) {
     if (!data?.uuid) return null;
     const documentName = data.type === "ArgonPin" ? data.documentName : data.type;
     if (documentName === "Macro") {
       const macro = await this._macroFromUuid(data.uuid);
-      return macro ? { type: "Macro", ref: macro.uuid } : null;
+      return macro ? { type: "Macro", ref: macro.uuid, panel: targetPanel ?? null } : null;
     }
     if (data.type !== "ArgonPin" && !SHEET_TYPES.includes(documentName)) return null;
     const prefix = `${this.actor.uuid}.Item.`;
@@ -553,7 +555,7 @@ export class CustomSlots extends ArgonComponent {
     const entry = { type: documentName, ref: data.uuid.slice(this.actor.uuid.length) };
     const resolved = this._resolve(entry);
     if (!resolved) return null;
-    entry.panel = classify(resolved.doc, resolved.item)?.constructor.name ?? null;
+    entry.panel = targetPanel !== undefined ? targetPanel : classify(resolved.doc, resolved.item)?.constructor.name ?? null;
     return entry;
   }
 
