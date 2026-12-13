@@ -2,6 +2,10 @@
     display: none;
 }
 
+body.ech-style-fantasy #players.ech-hidden {
+    visibility: hidden;
+}
+
 html.ech-view-transition {
     view-transition-name: none;
 

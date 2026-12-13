@@ -562,19 +562,11 @@ export class CoreHud extends HandlebarsApplication {
 
   toggleUiElements(toggle) {
     this._toggleHotbarReplaced(toggle);
-    const hideMacroPlayers = game.settings.get(
-      "enhancedcombathud",
-      "hideMacroPlayers"
-    );
-    if (!hideMacroPlayers || this.isFantasy) toggle = false;
-    const hotbar = document.querySelector("#hotbar");
-    const fps = document.querySelector("#fps");
-    const players = document.querySelector("#players");
-    [hotbar, fps, players]
-      .filter((element) => element)
-      .forEach((element) => {
-        element.classList.toggle("ech-hidden", toggle);
-      });
+    const hideMacroPlayers = !this.isFantasy && game.settings.get("enhancedcombathud", "hideMacroPlayers");
+    const hidePlayers = hideMacroPlayers || (this.isFantasy && game.settings.get("enhancedcombathud", "barAlign") === "left");
+    for (const [id, hide] of [["hotbar", hideMacroPlayers], ["fps", hideMacroPlayers], ["players", hidePlayers]]) {
+      document.getElementById(id)?.classList.toggle("ech-hidden", toggle && hide);
+    }
   }
 
   centerTray(panel, button) {

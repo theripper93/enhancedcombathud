@@ -2,6 +2,7 @@ const MODULE = "enhancedcombathud";
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const fields = foundry.data.fields;
 const CLASSIC_ONLY = ["autoScale", "scale", "leftPos", "botPos", "hideMacroPlayers"];
+const COMPACT_ONLY = ["barScale", "barAlign"];
 
 class ArgonSettingsMenu extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS = {
@@ -24,7 +25,7 @@ class ArgonSettingsMenu extends HandlebarsApplicationMixin(ApplicationV2) {
 
     get keys() {
         const compact = game.settings.get(MODULE, "hudStyle") === "fantasy";
-        return this.constructor.KEYS.filter((key) => (key !== "rangefinder" || game.modules.get("levels-3d-preview")?.active) && !(compact && CLASSIC_ONLY.includes(key)));
+        return this.constructor.KEYS.filter((key) => (key !== "rangefinder" || game.modules.get("levels-3d-preview")?.active) && !(compact ? CLASSIC_ONLY : COMPACT_ONLY).includes(key));
     }
 
     async _prepareContext() {
@@ -76,5 +77,5 @@ export class WorldSettingsMenu extends ArgonSettingsMenu {
 
 export class ClientSettingsMenu extends ArgonSettingsMenu {
     static MENU = "clientMenu";
-    static KEYS = ["alwaysOn", "autoScale", "scale", "leftPos", "botPos", "showTooltips", "tooltipScale", "fadeOutInactive", "noBlur"];
+    static KEYS = ["alwaysOn", "barScale", "barAlign", "autoScale", "scale", "leftPos", "botPos", "showTooltips", "tooltipScale", "fadeOutInactive", "noBlur"];
 }

@@ -164,6 +164,37 @@ export function registerSettings() {
         onChange: () => ui.ARGON.refresh(),
     });
 
+    game.settings.register("enhancedcombathud", "barScale", {
+        name: game.i18n.localize("enhancedcombathud.settings.barScale.name"),
+        scope: "client",
+        config: false,
+        range: {
+            min: 0.5,
+            max: 1,
+            step: 0.05,
+        },
+        type: Number,
+        default: 1,
+        onChange: () => ui.ARGON.setPosition(),
+    });
+
+    game.settings.register("enhancedcombathud", "barAlign", {
+        name: game.i18n.localize("enhancedcombathud.settings.barAlign.name"),
+        hint: game.i18n.localize("enhancedcombathud.settings.barAlign.hint"),
+        scope: "client",
+        config: false,
+        type: String,
+        choices: {
+            center: game.i18n.localize("enhancedcombathud.settings.barAlign.choices.center"),
+            left: game.i18n.localize("enhancedcombathud.settings.barAlign.choices.left"),
+        },
+        default: "center",
+        onChange: () => {
+            ui.ARGON.toggleUiElements(!!ui.ARGON.element?.isConnected && !!ui.ARGON._actor);
+            ui.ARGON.setPosition();
+        },
+    });
+
     game.settings.register("enhancedcombathud", "alwaysOn", {
         name: game.i18n.localize("enhancedcombathud.settings.alwaysOn.name"),
         hint: game.i18n.localize("enhancedcombathud.settings.alwaysOn.hint"),

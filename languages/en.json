@@ -60,6 +60,17 @@
         "name": "Scale",
         "hint": "HUD Scale - if autoscale is enabled this setting will be used as a multiplier on top of the calculated scale"
       },
+      "barScale": {
+        "name": "Scale"
+      },
+      "barAlign": {
+        "name": "Alignment",
+        "hint": "Left hides the players list while the HUD is open.",
+        "choices": {
+          "center": "Center",
+          "left": "Left"
+        }
+      },
       "autoScale": {
         "name": "Auto Scale",
         "hint": "Automatically scale the HUD based on the screen size. Ignores the scale setting"

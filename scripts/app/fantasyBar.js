@@ -71,6 +71,7 @@ export function fitFantasyBar(html) {
     html.style.transform = `translateX(${(anchor - bar.getBoundingClientRect().left) / ratio}px) scale(${fit})`;
     return;
   }
+  const alignLeft = game.settings.get("enhancedcombathud", "barAlign") === "left";
   const bottom = bar.getBoundingClientRect().bottom;
   const top = bottom - bar.offsetHeight * ratio * BAR_WITH_TABS;
   const center = parent.left + parent.width / 2;
@@ -79,17 +80,19 @@ export function fitFantasyBar(html) {
   for (const element of document.querySelectorAll(OBSTACLES)) {
     const r = element.getBoundingClientRect();
     if (!r.width || !r.height || r.left >= window.innerWidth || r.bottom < top || r.top > bottom) continue;
-    if (getComputedStyle(element).visibility === "hidden") continue;
-    if ((r.left + r.right) / 2 < center) left = Math.max(left, r.right);
+    const onLeft = (r.left + r.right) / 2 < center;
+    if ((onLeft && alignLeft) || getComputedStyle(element).visibility === "hidden") continue;
+    if (onLeft) left = Math.max(left, r.right);
     else right = Math.min(right, r.left);
   }
   left += MARGIN;
   right -= MARGIN;
   const minimized = html.classList.contains("minimize-hud") ? (parseFloat(getComputedStyle(document.getElementById("hotbar") ?? document.body).height) || 60) / bar.offsetHeight : 1;
-  const fit = Math.min(1, minimized, (right - left) / width);
+  const fit = Math.min(minimized, Math.min(1, (right - left) / width) * game.settings.get("enhancedcombathud", "barScale"));
   barMotion.fit = fit;
   const half = (width * fit) / 2;
-  const shift = (Math.clamp(center, left + half, Math.max(left + half, right - half)) - center) / ratio;
+  const target = alignLeft ? left + half : Math.clamp(center, left + half, Math.max(left + half, right - half));
+  const shift = (target - center) / ratio;
   const transform = fit === 1 && !shift ? "" : `translateX(${shift}px) scale(${fit})`;
   if (html.style.transform !== transform) html.style.transform = transform;
 }
