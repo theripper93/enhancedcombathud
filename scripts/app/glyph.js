@@ -1,5 +1,14 @@
 const cache = new Map();
 
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 function resolveMaskUrl(icon) {
   const src = foundry.utils.getRoute(icon);
   if (!cache.has(src)) {
@@ -7,7 +16,7 @@ function resolveMaskUrl(icon) {
       src,
       fetch(src)
         .then((res) => (res.ok ? res.blob() : Promise.reject(res.status)))
-        .then((blob) => URL.createObjectURL(src.endsWith(".svg") && !blob.type.includes("svg") ? new Blob([blob], { type: "image/svg+xml" }) : blob))
+        .then((blob) => blobToDataUrl(/\.svg(\?|$)/i.test(src) && !blob.type.includes("svg") ? new Blob([blob], { type: "image/svg+xml" }) : blob))
         .catch(() => {
           cache.delete(src);
           return null;
