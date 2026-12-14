@@ -62,6 +62,7 @@
         color: var(--fx-text-dim);
     }
 
+    .ech-custom-move,
     .ech-custom-edit,
     .ech-custom-hotbar,
     .ech-custom-page {
@@ -81,6 +82,11 @@
 
     .ech-custom-page {
         width: 18px;
+    }
+
+    .ech-custom-move {
+        cursor: move;
+        touch-action: none;
     }
 
     .ech-custom-grid {

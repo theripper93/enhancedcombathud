@@ -5,6 +5,9 @@
 		<span class="ech-custom-page-number">{{page}}</span>
 		<a class="ech-custom-page" data-page-delta="1"><i class="fa-solid fa-caret-right"></i></a>
 		{{/if}}
+		{{#if editing}}
+		<a class="ech-custom-move" data-tooltip="{{localize "enhancedcombathud.customSlots.move"}}"><i class="fa-solid fa-up-down-left-right"></i></a>
+		{{/if}}
 		<a class="ech-custom-hotbar{{#if hotbar}} active{{/if}}" data-tooltip="{{localize "enhancedcombathud.customSlots.hotbar"}}"><i class="fa-solid fa-table-cells"></i></a>
 		<a class="ech-custom-edit{{#if editing}} active{{/if}}" data-tooltip="{{localize "enhancedcombathud.customSlots.edit"}}"><i class="fa-solid {{#if editing}}fa-check{{else}}fa-pencil{{/if}}"></i></a>
 	</div>

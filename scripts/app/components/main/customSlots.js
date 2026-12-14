@@ -3,6 +3,7 @@ import { ItemButton } from "./buttons/itemButton.js";
 import { MacroButton } from "./buttons/macroButton.js";
 import { PassTurnPanel } from "../../prefab/passTurnPanel.js";
 import { animateBar, freezeBar, unfreezeBar } from "../../barMotion.js";
+import { startBarDrag } from "../../barDrag.js";
 
 const MODULE = "enhancedcombathud";
 const FLAG = "customSlots";
@@ -352,7 +353,9 @@ export class CustomSlots extends ArgonComponent {
     html.querySelector(".ech-custom-edit").onclick = this._onToggleEdit.bind(this);
     html.querySelector(".ech-custom-hotbar").onclick = this._onToggleHotbar.bind(this);
     html.querySelectorAll("[data-page-delta]").forEach((element) => (element.onclick = () => ui.hotbar.cyclePage(Number(element.dataset.pageDelta))));
-    this._controls = [...html.querySelectorAll(".ech-custom-hotbar, .ech-custom-edit")];
+    const move = html.querySelector(".ech-custom-move");
+    if (move) move.onpointerdown = startBarDrag;
+    this._controls = [...html.querySelectorAll(".ech-custom-move, .ech-custom-hotbar, .ech-custom-edit")];
     this.placeControls();
     const bar = this.bar;
     if (!bar) return;

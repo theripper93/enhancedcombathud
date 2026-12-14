@@ -187,12 +187,21 @@ export function registerSettings() {
         choices: {
             center: game.i18n.localize("enhancedcombathud.settings.barAlign.choices.center"),
             left: game.i18n.localize("enhancedcombathud.settings.barAlign.choices.left"),
+            custom: game.i18n.localize("enhancedcombathud.settings.barAlign.choices.custom"),
         },
         default: "center",
         onChange: () => {
             ui.ARGON.toggleUiElements(!!ui.ARGON.element?.isConnected && !!ui.ARGON._actor);
             ui.ARGON.setPosition();
         },
+    });
+
+    game.settings.register("enhancedcombathud", "barPosition", {
+        scope: "client",
+        config: false,
+        type: Object,
+        default: { x: 0.5, y: 1 },
+        onChange: () => ui.ARGON.setPosition(),
     });
 
     game.settings.register("enhancedcombathud", "alwaysOn", {

@@ -1,4 +1,4 @@
-export const barMotion = { fit: 1, frozen: null };
+export const barMotion = { fit: 1, frozen: null, drag: null, dock: null };
 
 export function freezeBar(html, hold = false) {
   const bar = html?.querySelector(".ech-bar");

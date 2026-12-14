@@ -68,7 +68,8 @@
         "hint": "Left hides the players list while the HUD is open.",
         "choices": {
           "center": "Center",
-          "left": "Left"
+          "left": "Left",
+          "custom": "Custom"
         }
       },
       "autoScale": {
@@ -259,6 +260,7 @@
       "add": "Drop Item or Macro",
       "edit": "Edit Bar",
       "hotbar": "Macro Hotbar",
+      "move": "Move",
       "invalidDrop": "Only this character's items and macros can be placed here."
     },
     "hotkey": {

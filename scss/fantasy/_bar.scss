@@ -44,6 +44,10 @@ html.ech-view-transition {
     font-size: 12px;
     line-height: 1.2;
 
+    &.ech-bar-dragging {
+        transition: none;
+    }
+
     .hidden {
         display: none !important;
     }
