@@ -29,7 +29,7 @@
         pointer-events: none;
         transition: opacity 0.2s ease-out, translate 0.2s ease-out, visibility 0s linear 0.2s;
         backdrop-filter: var(--fx-blur);
-        @include frame(8px, var(--fx-glass), 40%);
+        @include frame($fx-radius, var(--fx-glass), 40%);
 
         &.show {
             translate: -50% 0;
@@ -97,12 +97,12 @@
         height: 18px;
         border-bottom: 1px solid var(--fx-trim-faint);
         color: var(--fx-text);
-        font-size: 13px;
+        font-size: fx-size(13px);
         line-height: 18px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-shadow: 0 1px 2px black;
+        text-shadow: 0 1px 2px $fx-text-shade;
         cursor: pointer;
         @include title-font;
 
@@ -136,8 +136,8 @@
         .spell-slot {
             @include diamond(7px);
             background: var(--fx-accent-hi);
-            border: 1px solid black;
-            box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+            border: 1px solid $fx-shade;
+            box-shadow: inset 0 1px 0 rgb(from #{$fx-emph} r g b / 0.35);
 
             &.spell-used {
                 background: transparent;
@@ -177,7 +177,7 @@
         &:after {
             content: counter(left) " / " counter(total);
             color: var(--fx-text-dim);
-            font: 700 11px/11px $fx-font;
+            font: 700 fx-size(11px)/11px $fx-label-font;
             letter-spacing: 0.04em;
         }
     }

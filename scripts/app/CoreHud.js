@@ -47,9 +47,19 @@ const mainSystemComponents = {
 const supportedActorTypes = [];
 
 export class CoreHud extends HandlebarsApplication {
+  static _loadFont() {
+    if (document.getElementById("ech-font")) return;
+    const link = document.createElement("link");
+    link.id = "ech-font";
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css?family=Roboto:400,700";
+    document.head.append(link);
+  }
+
   constructor() {
     super();
     this.performModuleCheck();
+    CoreHud._loadFont();
     this._itemButtons = new Set();
     this._accordionPanelCategories = new Set();
     this._batchItemsUpdates = new Set();

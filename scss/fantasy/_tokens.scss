@@ -2,11 +2,26 @@
     @return rgb(from var(--ech-#{$name}) r g b);
 }
 
-@mixin frame($radius: 8px, $fill: var(--fx-frame), $glow: 55%, $drop: null) {
+$fx-shade: var(--fx-shade, black);
+$fx-emph: var(--fx-emph, white);
+$fx-text-shade: var(--fx-text-shade, #{$fx-shade});
+$fx-radius: var(--fx-radius, 8px);
+$fx-radius-slot: var(--fx-radius-slot, 5px);
+$fx-radius-sm: var(--fx-radius-sm, 4px);
+$fx-round: var(--fx-round, 50%);
+$fx-pill: var(--fx-pill, 999px);
+$fx-bar-radius: var(--fx-bar-radius, 8px);
+$fx-bar-radius-inner: var(--fx-bar-radius-inner, 6px);
+
+@function fx-size($size) {
+    @return calc(#{$size} * var(--fx-font-scale, 1));
+}
+
+@mixin frame($radius: $fx-radius, $fill: var(--fx-frame), $glow: 55%, $drop: null) {
     background: linear-gradient(color-mix(in oklab, var(--fx-frame-hi) 70%, transparent), transparent $glow), $fill;
     border: 1px solid var(--fx-trim-dim);
     border-radius: $radius;
-    box-shadow: 0 0 0 1px black, inset 0 1px 0 var(--fx-sheen), $drop;
+    box-shadow: 0 0 0 1px $fx-shade, inset 0 1px 0 var(--fx-sheen), $drop;
 }
 
 @function tab-piece($path) {
@@ -43,26 +58,29 @@ $tab-fill-right: tab-piece("#{$tab-right}V21H0Z");
     &:before {
         z-index: -1;
         background: linear-gradient(var(--fx-frame-hi), var(--fx-frame));
-        @include tab-layer($tab-fill-left, $tab-fill-right, linear-gradient(black, black));
+        @include tab-layer(var(--fx-tab-fill-left, #{$tab-fill-left}), var(--fx-tab-fill-right, #{$tab-fill-right}), linear-gradient(black, black));
     }
 
     &:after {
         background: var(--fx-trim-dim);
-        @include tab-layer($tab-line-left, $tab-line-right, linear-gradient(transparent 0, black 0 1px, transparent 1px));
+        @include tab-layer(var(--fx-tab-line-left, #{$tab-line-left}), var(--fx-tab-line-right, #{$tab-line-right}), linear-gradient(transparent 0, black 0 1px, transparent 1px));
     }
 }
 
 @mixin scoop-rule($line: var(--fx-trim-dim), $s: 7px) {
-    $arc: transparent calc(#{$s} - 1.2px), $line calc(#{$s} - 1px), $line calc(#{$s} - 0.2px), transparent $s;
-    background:
+    $arc: transparent calc(#{$s} - 1.2px), black calc(#{$s} - 1px), black calc(#{$s} - 0.2px), transparent $s;
+    $layers: (
         radial-gradient(circle at 0 0, $arc) left top / $s $s no-repeat,
         radial-gradient(circle at 100% 0, $arc) right top / $s $s no-repeat,
         radial-gradient(circle at 0 100%, $arc) left bottom / $s $s no-repeat,
         radial-gradient(circle at 100% 100%, $arc) right bottom / $s $s no-repeat,
-        linear-gradient($line, $line) center top / calc(100% - #{2 * $s}) 1px no-repeat,
-        linear-gradient($line, $line) center bottom / calc(100% - #{2 * $s}) 1px no-repeat,
-        linear-gradient($line, $line) left center / 1px calc(100% - #{2 * $s}) no-repeat,
-        linear-gradient($line, $line) right center / 1px calc(100% - #{2 * $s}) no-repeat;
+        linear-gradient(black, black) center top / calc(100% - #{2 * $s}) 1px no-repeat,
+        linear-gradient(black, black) center bottom / calc(100% - #{2 * $s}) 1px no-repeat,
+        linear-gradient(black, black) left center / 1px calc(100% - #{2 * $s}) no-repeat,
+        linear-gradient(black, black) right center / 1px calc(100% - #{2 * $s}) no-repeat
+    );
+    background: $line;
+    mask: var(--fx-rule-mask, #{$layers});
 }
 
 @mixin diamond($size: 8px) {
@@ -72,13 +90,14 @@ $tab-fill-right: tab-piece("#{$tab-right}V21H0Z");
     border-radius: 1px;
 }
 
-$fx-font: "Modesto Condensed", var(--font-h1), serif;
+$fx-font: var(--fx-font, "Modesto Condensed", var(--font-h1), serif);
+$fx-label-font: var(--fx-label-font, #{$fx-font});
 
 @mixin title-font {
-    font-family: $fx-font;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: $fx-label-font;
+    font-weight: var(--fx-title-weight, 700);
+    letter-spacing: var(--fx-title-spacing, 0.06em);
+    text-transform: var(--fx-title-transform, uppercase);
 }
 
 body.ech-style-fantasy {

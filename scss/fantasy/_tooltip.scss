@@ -1,7 +1,7 @@
 body.ech-style-fantasy {
     .ech-tooltip-container {
         box-shadow: none;
-        filter: drop-shadow(0 0 1px black) drop-shadow(0 6px 12px rgb(0 0 0 / 0.6));
+        filter: drop-shadow(0 0 1px $fx-shade) drop-shadow(0 6px 12px rgb(from #{$fx-shade} r g b / 0.6));
     }
 
     .ech-tooltip {
@@ -23,15 +23,15 @@ body.ech-style-fantasy {
             h2 {
                 color: var(--fx-text);
                 font-family: $fx-font;
-                font-size: 28px;
+                font-size: fx-size(28px);
                 letter-spacing: 0.03em;
-                text-shadow: 0 1px 3px black;
+                text-shadow: 0 1px 3px $fx-text-shade;
             }
         }
 
         .ech-tooltip-subtitle {
             border: 1px solid var(--fx-trim-dim);
-            box-shadow: 0 0 0 1px black;
+            box-shadow: 0 0 0 1px $fx-shade;
             font-size: 15px;
             letter-spacing: 0.04em;
             text-transform: uppercase;
@@ -52,7 +52,7 @@ body.ech-style-fantasy {
             margin: 0 0 0.5rem;
             color: var(--fx-text-dim);
             font-family: $fx-font;
-            font-size: 16px;
+            font-size: fx-size(16px);
             letter-spacing: 0.06em;
             opacity: 1;
         }

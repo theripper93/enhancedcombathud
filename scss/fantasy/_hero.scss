@@ -25,12 +25,12 @@
             width: var(--medallion);
             height: var(--medallion);
             translate: 0 -50%;
-            border-radius: 50%;
+            border-radius: $fx-round;
             background-size: cover;
             background-position: top center;
             background-repeat: no-repeat;
             border: 3px solid color-mix(in oklab, var(--fx-trim) 75%, var(--fx-frame));
-            box-shadow: 0 0 0 1px black, 0 1px 0 2px var(--fx-frame-hi), inset 0 0 0 1px black, inset 0 2px 8px rgb(0 0 0 / 0.8);
+            box-shadow: 0 0 0 1px $fx-shade, 0 1px 0 2px var(--fx-frame-hi), inset 0 0 0 1px $fx-shade, inset 0 2px 8px rgb(from #{$fx-shade} r g b / 0.8);
             cursor: pointer;
             transition: border-color 0.15s;
 
@@ -50,10 +50,10 @@
             width: var(--medallion);
             height: var(--medallion);
             translate: 0 -50%;
-            border-radius: 50%;
+            border-radius: $fx-round;
             background: color-mix(in oklab, var(--fx-reaction) 55%, transparent);
-            color: white;
-            text-shadow: 0 0 4px black;
+            color: $fx-emph;
+            text-shadow: 0 0 4px $fx-text-shade;
 
             &.no-buttons {
                 display: flex;
@@ -90,12 +90,12 @@
         }
 
         .player-name {
-            font: 700 18px/1 $fx-font;
+            font: 700 fx-size(18px)/1 $fx-font;
             letter-spacing: 0.02em;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-shadow: 0 1px 3px black;
+            text-shadow: 0 1px 3px $fx-text-shade;
         }
 
         .player-detail {
@@ -135,12 +135,12 @@
             padding: 0 6px;
             background: var(--fx-well);
             border: 1px solid var(--fx-trim-faint);
-            border-radius: 4px;
-            box-shadow: inset 0 0 4px black;
-            font: 700 14px/1 $fx-font;
+            border-radius: $fx-radius-sm;
+            box-shadow: inset 0 0 4px $fx-shade;
+            font: 700 fx-size(14px)/1 $fx-label-font;
             letter-spacing: 0.04em;
             white-space: nowrap;
-            text-shadow: 0 0 3px black;
+            text-shadow: 0 0 3px $fx-text-shade;
         }
 
         .player-buttons {
@@ -197,24 +197,24 @@
 
     .ech-resource-bar {
         --bar-color: var(--fx-bar-ok);
-        --temp-color: color-mix(in oklab, var(--bar-color) 45%, white);
+        --temp-color: color-mix(in oklab, var(--bar-color) 45%, #{$fx-emph});
         position: relative;
         height: 16px;
         background: var(--fx-well);
         border: 1px solid var(--fx-trim-dim);
-        border-radius: 8px;
-        box-shadow: 0 0 0 1px black, inset 0 1px 4px black;
+        border-radius: $fx-bar-radius;
+        box-shadow: 0 0 0 1px $fx-shade, inset 0 1px 4px $fx-shade;
 
         &:before {
             content: "";
             position: absolute;
             inset: 2px;
-            border-radius: 6px;
+            border-radius: $fx-bar-radius-inner;
             background:
-                linear-gradient(rgb(255 255 255 / 0.35), transparent 50%, rgb(0 0 0 / 0.35)),
+                linear-gradient(rgb(from #{$fx-emph} r g b / 0.35), transparent 50%, rgb(from #{$fx-shade} r g b / 0.35)),
                 linear-gradient(var(--temp-color), var(--temp-color)) var(--ech-bar-temp-start, 0) 0 / var(--ech-bar-temp, 0) 100% no-repeat,
                 linear-gradient(var(--bar-color), var(--bar-color)) 0 0 / var(--ech-bar-fill) 100% no-repeat;
-            clip-path: inset(0 calc(100% - var(--ech-bar-end, var(--ech-bar-fill))) 0 0 round 6px);
+            clip-path: inset(0 calc(100% - var(--ech-bar-end, var(--ech-bar-fill))) 0 0 round #{$fx-bar-radius-inner});
         }
 
         &.ech-bar-low {
@@ -234,10 +234,10 @@
             align-items: center;
             justify-content: center;
             padding-top: 1px;
-            color: white;
-            font: 700 13px/1 $fx-font;
+            color: $fx-emph;
+            font: 700 fx-size(13px)/1 $fx-label-font;
             letter-spacing: 0.06em;
-            text-shadow: 0 1px 1px black, 0 0 3px black, 0 0 2px black;
+            text-shadow: 0 1px 1px $fx-text-shade, 0 0 3px $fx-text-shade, 0 0 2px $fx-text-shade;
         }
 
         span {
@@ -249,7 +249,7 @@
             height: 100%;
             padding: 0;
             border: none;
-            background: rgb(0 0 0 / 0.6);
+            background: rgb(from #{$fx-shade} r g b / 0.6);
             text-align: center;
             outline: 1px solid var(--fx-accent);
         }
@@ -267,7 +267,7 @@
             padding: 1px;
             background: var(--fx-well);
             border: 1px solid var(--fx-trim-faint);
-            border-radius: 4px;
+            border-radius: $fx-radius-sm;
             cursor: pointer;
             pointer-events: all;
 
@@ -315,9 +315,9 @@
             --seg: transparent;
             flex: 1;
             height: 100%;
-            background: linear-gradient(black, var(--fx-well) 60%);
+            background: linear-gradient($fx-shade, var(--fx-well) 60%);
             border-radius: 3px;
-            box-shadow: 0 0 0 1px black, 0 0 0 2px var(--fx-trim-dim), 0 0 0 3px black;
+            box-shadow: 0 0 0 1px $fx-shade, 0 0 0 2px var(--fx-trim-dim), 0 0 0 3px $fx-shade;
 
             &.base-movement {
                 --seg: var(--ech-movement-baseMovement-background);
@@ -334,12 +334,12 @@
             &.base-movement,
             &.dash-movement,
             &.danger-movement {
-                background: linear-gradient(color-mix(in oklab, var(--seg) 55%, white), var(--seg) 45%, color-mix(in oklab, var(--seg) 65%, black));
+                background: linear-gradient(color-mix(in oklab, var(--seg) 55%, $fx-emph), var(--seg) 45%, color-mix(in oklab, var(--seg) 65%, $fx-shade));
                 box-shadow:
-                    0 0 0 1px black,
+                    0 0 0 1px $fx-shade,
                     0 0 0 2px color-mix(in oklab, var(--fx-trim) 75%, var(--fx-trim-dim)),
-                    0 0 0 3px black,
-                    inset 0 1px 0 rgb(255 255 255 / 0.45);
+                    0 0 0 3px $fx-shade,
+                    inset 0 1px 0 rgb(from #{$fx-emph} r g b / 0.45);
             }
         }
 
@@ -358,7 +358,7 @@
             }
 
             .movement-current {
-                font: 700 12px/1 $fx-font;
+                font: 700 fx-size(12px)/1 $fx-label-font;
             }
 
             img {
@@ -385,7 +385,7 @@
             height: 26px;
             background: var(--fx-well);
             border: 1px solid var(--fx-trim-faint);
-            border-radius: 4px;
+            border-radius: $fx-radius-sm;
             color: var(--fx-text-dim);
             cursor: pointer;
 

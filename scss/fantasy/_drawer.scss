@@ -25,13 +25,13 @@
             scrollbar-color: var(--fx-trim-dim) transparent;
             background: var(--fx-glass);
             backdrop-filter: var(--fx-blur);
-            border-radius: 8px 8px 8px 0;
-            box-shadow: inset 0 0 0 1px var(--fx-trim-dim), inset 0 0 0 2px black;
+            border-radius: $fx-radius $fx-radius $fx-radius 0;
+            box-shadow: inset 0 0 0 1px var(--fx-trim-dim), inset 0 0 0 2px $fx-shade;
         }
 
         ul > li {
             border-color: var(--fx-trim-faint);
-            text-shadow: 0 1px 2px black;
+            text-shadow: 0 1px 2px $fx-text-shade;
             padding: 4px 10px;
         }
 

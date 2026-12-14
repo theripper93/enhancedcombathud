@@ -57,7 +57,7 @@
 
     .ech-custom-page-number {
         min-width: 10px;
-        font: 700 12px/1 $fx-font;
+        font: 700 fx-size(12px)/1 $fx-label-font;
         text-align: center;
         color: var(--fx-text-dim);
     }
@@ -111,8 +111,8 @@
         &.empty {
             background: var(--fx-well);
             border: 1px solid color-mix(in oklab, var(--fx-trim) 55%, transparent);
-            border-radius: 5px;
-            box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 2px 6px rgb(0 0 0 / 0.75);
+            border-radius: $fx-radius-slot;
+            box-shadow: inset 0 1px 0 rgb(from #{$fx-emph} r g b / 0.08), inset 0 2px 6px rgb(from #{$fx-shade} r g b / 0.75);
 
             &:hover {
                 border-color: color-mix(in oklab, var(--fx-accent) 60%, var(--fx-trim));
@@ -154,11 +154,11 @@
         min-width: 13px;
         height: 14px;
         padding: 0 3px;
-        background: rgb(0 0 0 / 0.78);
+        background: rgb(from #{$fx-shade} r g b / 0.78);
         border: 1px solid var(--fx-trim-faint);
         border-radius: 3px;
         color: var(--fx-text);
-        font: 700 12px/12px $fx-font;
+        font: 700 fx-size(12px)/12px $fx-label-font;
         text-align: center;
         pointer-events: none;
 
@@ -215,7 +215,7 @@
             border: none;
             color: var(--fx-accent-hi);
             font: 900 11px var(--font-awesome);
-            text-shadow: 0 0 2px black, 0 0 2px black;
+            text-shadow: 0 0 2px $fx-text-shade, 0 0 2px $fx-text-shade;
             z-index: 2;
             cursor: pointer;
         }

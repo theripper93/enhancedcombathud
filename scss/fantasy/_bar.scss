@@ -65,7 +65,7 @@ html.ech-view-transition {
             z-index: -1;
             pointer-events: none;
             backdrop-filter: var(--fx-blur);
-            @include frame(8px, var(--fx-glass), 55%, 0 4px 12px rgb(0 0 0 / 0.5));
+            @include frame($fx-radius, var(--fx-glass), 55%, 0 4px 12px rgb(from #{$fx-shade} r g b / 0.5));
         }
 
         &:before {
