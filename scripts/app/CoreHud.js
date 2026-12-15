@@ -223,30 +223,33 @@ export class CoreHud extends HandlebarsApplication {
       "openCombatStart"
     );
     if (openCombatStart) this.bind(canvas.tokens.controlled[0] ?? _token ?? game.user.character);
+    if (!this._actor) return;
     this.components.movement?._onNewRound(combat);
     this.components.main.forEach((component) => component._onNewRound(combat));
     this.updateSidePortraitHuds();
   }
 
   _onUpdateCombat(combat, updates) {
-    this.components.combat?.forEach((component) =>
-      component.updateVisibility()
-    );
-    if ("round" in updates) {
-      this.components.main?.forEach((component) =>
-        component._onNewRound(combat, updates)
+    if (this._actor) {
+      this.components.combat?.forEach((component) =>
+        component.updateVisibility()
       );
-      this.components.movement?._onNewRound(combat, updates);
-    }
-    if ("turn" in updates) {
-      this.components.movement?._onNewTurn(combat, updates);
+      if ("round" in updates) {
+        this.components.main?.forEach((component) =>
+          component._onNewRound(combat, updates)
+        );
+        this.components.movement?._onNewRound(combat, updates);
+      }
+      if ("turn" in updates) {
+        this.components.movement?._onNewTurn(combat, updates);
+      }
+      this.updateSidePortraitHuds();
     }
     if (updates.round === 1 && updates.turn === 0) this._onCombatStart(combat, updates);
-    this.updateSidePortraitHuds();
   }
 
   _onDeleteCombat(combat) {
-    this.components.movement?._onCombatEnd(combat);
+    if (this._actor) this.components.movement?._onCombatEnd(combat);
     const openCombatStart = game.settings.get(
       "enhancedcombathud",
       "openCombatStart"
@@ -470,6 +473,7 @@ export class CoreHud extends HandlebarsApplication {
   }
 
   _onRender(context, options) {
+    if (!this._actor) return;
     if (this.isFantasy) this.element.classList.add("ech-fitting");
     this.toggleMinimize(document.body.classList.contains("minimize-ech-hud"));
     this._renderInner(context);
@@ -495,6 +499,8 @@ export class CoreHud extends HandlebarsApplication {
       this._token = null;
       this._actor = null;
       this._itemsCount = null;
+      this._renderId = (this._renderId ?? 0) + 1;
+      this.components = { main: [] };
       this._tooltip?._destroy(true);
       this._batchItemsUpdates.clear();
       this._resetButtonRegistry();
@@ -518,11 +524,8 @@ export class CoreHud extends HandlebarsApplication {
     this._actor = actor;
     this._token = token;
     if (!this._actor || !this._actor.isOwner) {
-      this._target = null;
-      this._token = null;
-      this._actor = null;
       console.error("Argon: No actor found");
-      return this.close();
+      return this.bind(null);
     }
     const actorType = this._actor.type;
     if (supportedActorTypes.length && !supportedActorTypes.includes(actorType)) {
@@ -538,10 +541,7 @@ export class CoreHud extends HandlebarsApplication {
         console.error(
           localize("enhancedcombathud.err.unsupportedActorType").replace("%t",actorType)
         );
-      this._target = null;
-      this._token = null;
-      this._actor = null;
-      return this.close();
+      return this.bind(null);
     }
     this._target = target;
     this._enabled = true;

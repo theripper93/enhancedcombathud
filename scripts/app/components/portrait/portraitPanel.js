@@ -76,6 +76,7 @@ export class PortraitPanel extends ArgonComponent {
     }
 
     async activateListeners(html) {
+        if (ui.ARGON.isFantasy) this._renderResourceBars();
         super.activateListeners(html);
         html.querySelector(".death-save-btn").addEventListener("click", this._onDeathSave.bind(this));
         if (this.configurationTemplate) html.querySelector("#argon-actor-config")?.addEventListener("click", this._onConfigure.bind(this));
@@ -138,7 +139,6 @@ export class PortraitPanel extends ArgonComponent {
             }
             this.element.appendChild(sb);
         }
-        if (ui.ARGON.isFantasy) this._renderResourceBars();
         this._buttons = await this._getButtons();
         if (ui.ARGON.isFantasy) {
             const sheetButton = this._buttons.find((button) => button.id === "open-sheet");
@@ -228,12 +228,15 @@ export class PortraitPanel extends ArgonComponent {
             container.appendChild(element);
             const values = [value, value + temp].map(String);
             const maxes = [max, rawMax].map(String);
-            blocks.find((block) => {
+            const match = blocks.find((block) => {
                 if (!block.parentElement) return false;
                 const numbers = block.textContent.match(/-?\d+/g) ?? [];
                 const index = numbers.findIndex((number) => values.includes(number));
                 return index !== -1 && numbers.toSpliced(index, 1).some((number) => maxes.includes(number));
-            })?.remove();
+            });
+            const parent = match?.parentElement;
+            match?.remove();
+            if (parent && parent !== this.element && [...parent.children].every((child) => child.style.display === "none")) parent.remove();
         }
         const movement = ui.ARGON.components?.portrait === this && ui.ARGON.components.movement?.element;
         if (movement) container.appendChild(movement);
