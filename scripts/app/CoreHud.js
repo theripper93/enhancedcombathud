@@ -413,61 +413,68 @@ export class CoreHud extends HandlebarsApplication {
     };
 
     let custom = null;
-    if (this.isFantasy) {
-      html.classList.add("ech-fitting");
-      custom = new CustomSlots();
-      for (const component of this.components.main) {
-        component._preparedButtons = await component._getButtons();
-        if (renderId !== this._renderId) return html;
+    try {
+      if (this.isFantasy) {
+        html.classList.add("ech-fitting");
+        custom = new CustomSlots();
+        for (const component of this.components.main) {
+          component._preparedButtons = await component._getButtons();
+          if (renderId !== this._renderId) return html;
+        }
+        const bar = composeFantasyBar(this, html, custom);
+        this._fitObserver.disconnect();
+        [bar, ...["ui-right", "sidebar-content", "players", "players-active"].map((id) => document.getElementById(id))].forEach((element) => element && this._fitObserver.observe(element));
+      } else {
+        html.appendChild(this.components.weaponSets.element);
+        html.appendChild(this.components.portrait.element);
+        html.appendChild(this.components.drawer.element);
+        if (this.components.movement)
+          html.appendChild(this.components.movement.element);
+        if (this.components.buttonHud)
+          html.appendChild(this.components.buttonHud.element);
+
+        const actionHudElement = document.createElement("div");
+        actionHudElement.classList.add("action-hud");
+        this._buttonPanelContainer = actionHudElement;
+        html.appendChild(actionHudElement);
+
+        for (const component of this.components.main) {
+          component._preparedButtons = await component._getButtons();
+          if (renderId !== this._renderId) return html;
+          if (component._preparedButtons.length) actionHudElement.appendChild(component.element);
+        }
       }
-      const bar = composeFantasyBar(this, html, custom);
-      this._fitObserver.disconnect();
-      [bar, ...["ui-right", "sidebar-content", "players", "players-active"].map((id) => document.getElementById(id))].forEach((element) => element && this._fitObserver.observe(element));
-    } else {
-      html.appendChild(this.components.weaponSets.element);
-      html.appendChild(this.components.portrait.element);
-      html.appendChild(this.components.drawer.element);
-      if (this.components.movement)
-        html.appendChild(this.components.movement.element);
-      if (this.components.buttonHud)
-        html.appendChild(this.components.buttonHud.element);
 
-      const actionHudElement = document.createElement("div");
-      actionHudElement.classList.add("action-hud");
-      this._buttonPanelContainer = actionHudElement;
-      html.appendChild(actionHudElement);
+      const promises = [];
+      Object.values(this.components).forEach((component) => {
+        if (component)
+          Array.isArray(component)
+            ? component.forEach((c) => promises.push(c.render()))
+            : promises.push(component.render());
+      });
 
-      for (const component of this.components.main) {
-        component._preparedButtons = await component._getButtons();
-        if (renderId !== this._renderId) return html;
-        if (component._preparedButtons.length) actionHudElement.appendChild(component.element);
+      const results = await Promise.allSettled(promises);
+      for (const result of results) {
+        if (result.status === "rejected") console.error(result.reason);
       }
-    }
-
-    const promises = [];
-    Object.values(this.components).forEach((component) => {
-      if (component)
-        Array.isArray(component)
-          ? component.forEach((c) => promises.push(c.render()))
-          : promises.push(component.render());
-    });
-
-    await Promise.all(promises);
-    if (renderId !== this._renderId) return html;
-    if (custom) {
-      this.components.custom = custom;
-      await custom.render();
       if (renderId !== this._renderId) return html;
+      if (custom) {
+        this.components.custom = custom;
+        await custom.render();
+        if (renderId !== this._renderId) return html;
+      }
+      if (this.isFantasy) this.components.buttonHud?.element.querySelectorAll(".button-hud-button:not([data-tooltip])").forEach((button) => (button.dataset.tooltip = button.textContent.trim()));
+      this._updateActionContainers();
+      html.classList.remove("ech-fitting");
+      this.updateSidePortraitHuds();
+      this._toggleHotbarReplaced(true);
+      this.components.combat = this.components.main.filter(
+        (component) => component instanceof PassTurnPanel
+      );
+      this._itemsCount = this._actor.items.size;
+    } finally {
+      if (renderId === this._renderId) html.classList.remove("ech-fitting");
     }
-    if (this.isFantasy) this.components.buttonHud?.element.querySelectorAll(".button-hud-button:not([data-tooltip])").forEach((button) => (button.dataset.tooltip = button.textContent.trim()));
-    this._updateActionContainers();
-    html.classList.remove("ech-fitting");
-    this.updateSidePortraitHuds();
-    this._toggleHotbarReplaced(true);
-    this.components.combat = this.components.main.filter(
-      (component) => component instanceof PassTurnPanel
-    );
-    this._itemsCount = this._actor.items.size;
 
     return html;
   }

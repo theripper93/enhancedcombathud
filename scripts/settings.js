@@ -310,5 +310,16 @@ export function registerSettings() {
         type: Boolean,
         default: false,
     });
+
+    const legacySettings = [
+        ["dialogTheme", { scope: "world", type: Boolean, default: true }],
+        ["playerDetailsBottom", { scope: "client", type: Boolean, default: false }],
+        ["fadeoutDelay", { scope: "client", type: Number, default: 4 }],
+        ["fadeoutOpacity", { scope: "client", type: Number, default: 0.1 }],
+        ["hideInitiativeButton", { scope: "world", type: Boolean, default: false }],
+    ];
+    for (const [key, options] of legacySettings) {
+        game.settings.register("enhancedcombathud", key, { config: false, ...options });
+    }
 }
 
